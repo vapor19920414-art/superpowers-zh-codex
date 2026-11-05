@@ -1,16 +1,16 @@
 # icode-skill 质量机制吸收记录
 
 > **首次记录**：2026-07-18
-> **最近复核**：2026-08-14
-> **来源**：`~/.claude/skills/icode-skill`（独立 Git 仓库；`SKILL.md` 版本 `v2.17.0`，commit `00fb6fe`）
+> **最近复核**：2026-11-05
+> **来源**：`~/.claude/skills/icode-skill`（独立 Git 仓库；`SKILL.md` 版本 `v2.37.1`，HEAD `3bccd94`）
 > **生效体**：`~/.claude/skills/` 下 superpowers 集合（using-superpowers 为路由入口）
-> **状态**：已完成 5 轮选择性吸收；第 6 轮已完成源端复核，2 项候选待确认后才注入。icode 本体保持独立，Claude Code 可用，Codex 侧因 `/icode` 不受支持而暂停
+> **状态**：已完成 7 轮选择性吸收；第 6 轮候选 17/18 与第 7 轮新增机制均已注入。icode 本体保持独立，当前仓库只将其作为参考源
 
 ## 一、背景与对比结论
 
-icode-skill 是端到端**编排框架**（步骤 0 + 1～6 主流程，另有 log、doc、limit、README、patch 等独立流程，并配套状态机与 ticket 目录），靠 `/icode` 子命令驱动；superpowers 集合是**原子能力库**（每个 skill 处理一个节点，靠 description 语义触发）。
+icode-skill 是端到端**编排框架**（步骤 0 + 1～6 主流程，另有 log、doc、limit、README、patch 等独立流程，并配套状态机与 ticket 目录），当前支持 `/icode`、`$icode` 和自然语言点名；superpowers 集合是**原子能力库**（每个 skill 处理一个节点，靠 description 语义触发）。
 
-两者哲学相反（强编排 vs 自由组合、有状态 vs 无状态、命令触发 vs 语义触发），**不宜整体合并**。icode 当前未启用（`/icode` 在 Codex CLI 无效，AGENTS.md 已标"暂停"），仅作参考源。
+两者哲学相反（强编排 vs 自由组合、有状态 vs 无状态），**不宜整体合并**。新版 icode 已提供 `name: icode`、`$icode` 和自然语言触发，不再只依赖 `/icode`；但当前仓库仍是原始子模块布局，未按其安装器发布为顶层 `icode` Skill，因此继续只作参考源。
 
 本记录持续做**质量机制吸收**：把 icode 中可复用的机制提炼、泛化后注入 superpowers 对应 skill，以补强执行约束、对抗验证、证据回指、需求收敛和增量验证。icode 专属的步骤、状态、ticket 与补丁编排概念不吸收。
 
@@ -27,6 +27,11 @@ icode-skill 是端到端**编排框架**（步骤 0 + 1～6 主流程，另有 l
 | 14 | `references/necessity_check.md` | 实现前核实现有功能覆盖度与复用边界 | `brainstorming/SKILL.md` | `### 现有功能覆盖度检查` |
 | 15 | `steps/05_deepcheck.md`、`steps/06_audit.md` | 多 Git 根分别取证，避免父仓状态掩盖嵌套仓改动 | `requesting-code-review/SKILL.md`、`verification-before-completion/SKILL.md` | `## 审查范围与多 Git 根`、`## 多 Git 根验证边界` |
 | 16 | `steps/06_audit.md` | 增量修改使旧证据失效，必须重读当前 diff 并重跑受影响验证 | `verification-before-completion/SKILL.md` | `## 证据新鲜度与增量修改` |
+| 17 | `references/adversarial.md` | 跨轮隔离与去引导 | `requesting-code-review/SKILL.md` | `跨轮隔离与去引导` |
+| 18 | `references/adversarial.md` | verdict 优先与输出卫生 | `requesting-code-review/SKILL.md` | `裁决优先与输出卫生` |
+| 19 | `references/evidence_and_verification.md` | runtime/analysis/verification 三基线、四类证据与无日志边界 | `systematic-debugging/SKILL.md` | `现场、旧日志或多 Git 根问题先固定对应证据基线` |
+| 20 | `references/evidence_and_verification.md`、`skill-packs/field-verification-boundary/` | 验收层级不可互相替代 | `verification-before-completion/SKILL.md` | `## 验收层级边界` |
+| 21 | `references/execution_model.md` | 副作用感知重试与未知结果先核验 | `using-superpowers/SKILL.md` | `## 副作用感知重试` |
 
 > 表中 1～6 为首轮与二轮机制，14～16 为 2026-08-07 新增机制。历史各轮改动统计见后文，不再把早期统计误作当前整体统计。
 
@@ -75,7 +80,7 @@ scripts/apply-local-skill-overlays --apply
 |-----------|-----------|
 | 固定主流程与独立 patch/state 编排 | 与 superpowers 自由组合哲学冲突 |
 | 工单状态机 + ticket_id + metadata.json + 断点续跑 | 与 superpowers 无状态原子特性冲突 |
-| `/icode` 子命令触发 | Codex CLI 下无效（AGENTS.md 已标"暂停"） |
+| 整套命令与自然语言入口 | 当前仓库未按安装器发布顶层 `icode` Skill，且固定编排与 superpowers 自由组合边界冲突 |
 | 工程级知识库（`/icode doc` + project_docs + 段零检索） | 依赖 icode 状态目录，独立性强，不宜拆解注入 |
 | 历史检索注入 + verdict 分流标注 | 依赖 icode 全局索引，superpowers 无对应载体 |
 | Agent 工具 spawn 规格（subagent_type/schema 强制 StructuredOutput） | icode 专属实现细节，superpowers 各平台工具不同 |
@@ -319,20 +324,20 @@ frontmatter（name/description）全部未动，skill 触发机制不受影响�
 
 overlay 只包含已审查的本地 skill、prompt 和配套 helper script 策略改动，不包含本文档、恢复入口脚本、测试文件或 `icode-skill` 嵌套仓内容。上游漂移时脚本会失败并要求人工审查，不会强制覆盖。
 
-## 十一、第六轮复核：对抗输出卫生与跨轮隔离（2026-08-14，待确认注入）
+## 十一、第六轮吸收：对抗输出卫生与跨轮隔离（2026-08-14 复核，2026-11-05 注入）
 
 ### 11.1 为什么此前没有更新“吸收点”
 
 第十节复核的基线是 `ccfe991`（`v2.14.0`）。当前 `icode-skill` 已推进到 `00fb6fe`（`v2.17.0`），8 月 12～13 日在 `references/adversarial.md` 新增了跨轮隔离、去引导措辞、输出预算与 verdict 优先等规则；此前没有完成这段增量的逐项复核，所以不能把尚未注入目标 skill 的内容提前记为“已吸收”。
 
-本轮已对 `ccfe991..00fb6fe` 做源端差异复核。下面两项与 `requesting-code-review` 的可选对抗验证直接相关，但尚未修改该 skill：用户确认后再作为独立第六轮注入。
+本轮已对 `ccfe991..00fb6fe` 做源端差异复核。两项候选在 2026-11-05 获用户确认后，已按平台中性形式注入 `requesting-code-review`。
 
-### 11.2 待确认的候选吸收项
+### 11.2 候选吸收项（已注入）
 
 | 候选 | icode 源 | 拟注入目标 | 泛化后的约束 | 当前状态 |
 |------|----------|------------|--------------|----------|
-| 17·跨轮隔离与去引导 | `references/adversarial.md`（`6f0d7e3`） | `requesting-code-review/SKILL.md` 的「对抗验证增强（可选）」 | 每轮使用全新、互不共享历史裁决过程的质疑者；prompt 仅提供待核查结论、文件路径和证据指针，不夹带“已确认”“无需质疑”等价值预判。 | 待确认 |
-| 18·verdict 优先与输出卫生 | `references/adversarial.md`（`00fb6fe`） | `requesting-code-review/SKILL.md` 的「对抗验证增强（可选）」 | 先给简短裁决和证据定位，再给必要理由；禁止转储读取到的代码或日志原文；输出预算用于防截断，不得为省 token 压缩到丢失竞争假设或证据。 | 待确认 |
+| 17·跨轮隔离与去引导 | `references/adversarial.md`（`6f0d7e3`） | `requesting-code-review/SKILL.md` 的「对抗验证增强（可选）」 | 每轮使用全新、互不共享历史裁决过程的质疑者；prompt 仅提供待核查结论、文件路径和证据指针，不夹带“已确认”“无需质疑”等价值预判。 | 已吸收 |
+| 18·verdict 优先与输出卫生 | `references/adversarial.md`（`00fb6fe`） | `requesting-code-review/SKILL.md` 的「对抗验证增强（可选）」 | 先给简短裁决和证据定位，再给必要理由；禁止转储读取到的代码或日志原文；输出预算用于防截断，不得为省 token 压缩到丢失竞争假设或证据。 | 已吸收 |
 
 两项均去除了 `StructuredOutput`、`max_output_tokens` 数值、Agent 类型和 icode 产物字段等平台专属实现细节，只保留独立判断与防输出失控的质量目标。
 
@@ -344,5 +349,29 @@ overlay 只包含已审查的本地 skill、prompt 和配套 helper script 策�
 
 ### 11.4 后续同步规则追加
 
-12. `references/adversarial.md` 的 Freshness / Anti-coaching 段改动 → 若候选 17 获确认并注入，检查 `requesting-code-review` 的对抗 prompt 是否仍避免历史裁决污染和预设结论措辞。
-13. `references/adversarial.md` 的输出预算 / verdict 优先段改动 → 若候选 18 获确认并注入，检查 `requesting-code-review` 是否仍保留“裁决优先、禁止原文转储、预算不牺牲必要证据”的平台中性约束。
+12. `references/adversarial.md` 的 Freshness / Anti-coaching 段改动 → 检查 `requesting-code-review` 的对抗 prompt 是否仍避免历史裁决污染和预设结论措辞。
+13. `references/adversarial.md` 的输出预算 / verdict 优先段改动 → 检查 `requesting-code-review` 是否仍保留“裁决优先、禁止原文转储、预算不牺牲必要证据”的平台中性约束。
+
+## 十二、第七轮吸收：现场证据、验收层级与副作用重试（2026-11-05）
+
+### 12.1 更新复核范围
+
+- 子模块从 `70ef864` 更新到 `3bccd94`，当前 `SKILL.md` 声明版本为 `v2.37.1`。
+- 本轮只复核可脱离 ICODE ticket、metadata、控制面和 MCP 独立成立的通用机制。
+- UI、DOCX/PPT、事件账本、阶段状态机、MCP 注册和 16 个 skill-pack 的整包安装继续不吸收。
+
+### 12.2 本轮注入
+
+| 机制 | 目标 | 泛化边界 |
+|------|------|---------|
+| 三基线、四类证据、无日志边界 | `systematic-debugging` | 只在现场、旧日志或多 Git 根问题触发；去除 claim ledger 和控制面 writer |
+| 验收层级边界 | `verification-before-completion` | 仅要求用户验收合同实际需要的层，不给纯 Host 任务增加真机门禁 |
+| 副作用感知重试 | `using-superpowers` | 去除 operation 账本和策略查询接口；保留“未知结果先核验、破坏性硬件动作不自动重试” |
+
+第六轮的候选 17/18 同批注入 `requesting-code-review`。4 个 Skill 文件的新增机制段合计 56 行，另调整 `verification-before-completion` 2 行既有措辞以消除部分验收语义冲突；frontmatter 和触发描述未修改。
+
+### 12.3 后续同步规则追加
+
+14. `references/evidence_and_verification.md` 的事实分类、无日志边界或三基线规则变化 → 同时检查 `systematic-debugging` 的证据基线段。
+15. `references/evidence_and_verification.md` 或 `field-verification-boundary` 的层级定义变化 → 检查 `verification-before-completion` 的验收层级边界；继续以用户验收合同决定 required 层。
+16. `references/execution_model.md` 的 Retry/Fallback 规则变化 → 检查 `using-superpowers` 的副作用感知重试；不得引入 ICODE 专属 operation、ticket 或 policy 命令。
