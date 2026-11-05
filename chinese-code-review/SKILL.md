@@ -58,7 +58,7 @@ metadata:
 原因：攻击者可以通过 name 参数注入 `'; DROP TABLE users; --`。
 
 建议：使用参数化查询：
-  db.query('SELECT * FROM users WHERE name = $1', [name])
+  db.query('SELECT * FROM users WHERE name = ?', [name])
 
 参考：https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
 ```
@@ -115,22 +115,11 @@ function calculateDiscount(level: MemberLevel, amount: number): number {
 // 这里用防抖动处理，避免频繁触发应用程序接口请求
 ```
 
-## Commit Message 规范
+## Commit Message 分流
 
-代码审查中发现 commit message 问题时，参考 **superpowers:chinese-commit-conventions**（中文项目）或 **superpowers:english-commit-conventions**（跨国/开源项目）的完整规范。
-
-### 面向国际社区的项目
-
-如果项目面向国际社区或有外籍成员，commit message 用英文，PR 描述中可附加中文说明：
-
-```
-fix(payment): fix Alipay async callback signature verification failure
-
-The SDK upgrade changed the signature algorithm from RSA to RSA2,
-but the callback handler still used the old algorithm.
-
-Closes #1234
-```
+代码评审只判断 commit 是否与改动一致，不在这里重复维护提交规范。内部中文项目使用
+`chinese-commit-conventions`；对外、跨国或带 Jira ticket 的项目使用
+`english-commit-conventions`。用户要求生成或执行 commit 时，按项目上下文加载对应技能。
 
 ## 常见反模式与对策
 

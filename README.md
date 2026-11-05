@@ -70,10 +70,12 @@ git -C ~/.claude/skills submodule update --init --recursive
 
 ```bash
 python3 ~/.claude/skills/scripts/skills-codex-patch.py
-~/.claude/skills/scripts/apply-local-skill-overlays --check
+bash ~/.claude/skills/scripts/apply-local-skill-overlays --check
 ```
 
-恢复脚本会先做替换与 overlay 预检；发现未知上游漂移时会停止并要求人工审查，不会强制覆盖。
+恢复脚本会先预检两层改动，再应用作为共享 SKILL.md 唯一差异源的 policy overlay，最后
+原子更新 Claude Code 的技能说明；后一步失败时会回滚本轮新应用的 overlay。发现未知上游
+漂移时会停止并要求人工审查，不会强制覆盖。
 
 ## 进一步阅读
 

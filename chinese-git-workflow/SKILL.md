@@ -1,6 +1,6 @@
 ---
 name: chinese-git-workflow
-description: 国内 Git 平台配置参考——Gitee、Coding.net、极狐 GitLab、CNB 的 SSH/HTTPS/凭据/CI 接入差异与镜像同步配置。当用户要求配置国内 Git 平台（Gitee/Coding.net/极狐 GitLab/CNB）SSH/HTTPS/凭据/CI、或做镜像同步时调用；用户未明确提出国内 Git 平台配置需求时不自动触发。
+description: 国内 Git 平台配置参考——Gitee、Coding.net、极狐 GitLab、CNB 的 SSH/HTTPS/凭据/CI 接入差异与镜像同步配置。仅在用户显式 /chinese-git-workflow 时调用，不要根据上下文自动触发。
 version: "1.0.0"
 license: MIT
 metadata:
@@ -182,20 +182,11 @@ dev/zhangsan/feat-login      # 个人开发分支
 3. 关联任务管理平台的编号（如有）：`feat/TAPD-12345-description`
 4. 长度适中，能看出分支目的即可
 
-## 中文 Commit Message 规范
+## Commit Message 规范分流
 
-采用约定式提交（Conventional Commits）中文版，完整的类型定义、模板、subject/body 规范、Breaking Change 标注、Issue 关联、commitlint/husky 配置及检查清单，参考 **superpowers:chinese-commit-conventions**。
-
-### 类型 emoji 速查（可选，团队自选是否启用）
-
-| 类型 | emoji | 类型 | emoji |
-|------|-------|------|-------|
-| feat | ✨ | test | ✅ |
-| fix | 🐛 | build | 📦 |
-| docs | 📝 | ci | 👷 |
-| style | 💄 | chore | 🔧 |
-| refactor | ♻️ | revert | ⏪ |
-| perf | ⚡ | | |
+本技能只维护国内 Git 平台的接入和工作流差异，不重复维护提交规范。内部中文项目使用
+`chinese-commit-conventions`；对外、跨国或带 Jira ticket 的项目使用
+`english-commit-conventions`。
 
 ## CI/CD 平台适配
 

@@ -1,6 +1,6 @@
 ---
 name: using-superpowers
-description: 在开始任何对话时使用——确立如何查找和使用技能，要求在任何响应（包括澄清性问题）之前调用相关技能
+description: 在开始任何对话时使用——确立如何查找和使用技能，要求在任何响应（包括澄清性问题）之前调用 Skill 工具
 version: "1.0.0"
 license: MIT
 metadata:
@@ -24,7 +24,7 @@ metadata:
 
 **在任何响应或操作之前调用相关或被请求的技能**——包括澄清性问题、探索代码库、或查看文件之前。如果调用后发现技能不适合当前情况，你不需要使用它。
 
-**在进入计划模式之前：** 如果你还没有头脑风暴过，先调用头脑风暴技能。
+**在进入 EnterPlanMode 之前：** 如果你还没有头脑风暴过，先调用头脑风暴技能。
 
 然后宣布"使用 [技能] 来 [目的]"，并严格遵循该技能。如果它有检查清单，为每个条目创建一个待办。
 
@@ -32,8 +32,9 @@ metadata:
 
 当多个技能都适用时，流程技能优先——它们决定处理方式，然后由实现技能（前端设计等）负责执行。头脑风暴和系统化调试是 Superpowers 中最常见的流程技能，但这条规则适用于任何流程技能。
 
-- "让我们构建 X" → 先用 superpowers:brainstorming，再用实现技能。
-- "修复这个 bug" → 先用 superpowers:systematic-debugging，再用领域技能。
+- "让我们构建 X" → 先用 brainstorming，再用实现技能。
+- "修复这个 bug" → 先用 systematic-debugging，再用领域技能。
+
 
 ## 需求文档与设计规格评审路由
 
@@ -143,36 +144,39 @@ metadata:
 
 如果你的运行环境在下面列出，请阅读对应的参考文件获取特殊说明：
 
+- Claude Code：`references/claude-code-tools.md`
 - Codex：`references/codex-tools.md`
 - Pi：`references/pi-tools.md`
 - Antigravity：`references/antigravity-tools.md`
 - Copilot CLI：`references/copilot-tools.md`
 - Hermes Agent：`references/hermes-tools.md`
 - Qoder：`references/qoder-tools.md`
+- Muse：`references/muse-tools.md`
 
 Gemini CLI 用户通过 GEMINI.md 自动获得 `references/gemini-tools.md` 的工具映射。
 
 ## 中国特色技能路由
 
 > 🇨🇳 **本节是 superpowers-zh 的增量内容，上游 obra/superpowers 没有。**
-> 用于把中文场景路由到本 fork 原创的 chinese-* 系列 skill。其余各节均为逐节翻译。
+> 用于说明本 fork 原创的 chinese-* 系列 skill 何时使用。其余各节均为逐节翻译。
 
-当检测到以下场景时，**必须**优先调用对应的中国特色技能：
+这 4 个 chinese-* 是**参考资料，不是工作流** —— 话术模板、排版约定、平台配置差异。
+其中代码评审、文档排版和 commit 规范按用户自然语言意图自动触发；国内 Git 平台配置
+仍只在用户显式点名 `/chinese-git-workflow` 时加载。
 
-| 场景 | 调用技能 |
-|------|---------|
-| 代码审查且团队使用中文沟通 | **superpowers:chinese-code-review** |
-| 使用 Gitee/Coding/极狐 GitLab | **superpowers:chinese-git-workflow** |
-| 编写中文技术文档或 README | **superpowers:chinese-documentation** |
-| 编写 git commit message（中文项目） | **superpowers:chinese-commit-conventions** |
-| 构建 MCP 服务器/工具 | **superpowers:mcp-builder** |
+| 用户意图 | 加载技能 | 里面是什么 |
+|------|---------|---------|
+| 要求中文代码 review 或中文团队 review 表达 | **chinese-code-review** | 中文 review 话术模板、分级标注、国内团队常见反模式应对 |
+| `/chinese-git-workflow` | **chinese-git-workflow** | Gitee / Coding.net / 极狐 GitLab / CNB 的 SSH、凭据、CI 接入差异 |
+| 要求中文文档排版或检查中英文空格、标点 | **chinese-documentation** | 中英文空格、全半角标点、术语保留、中文文案排版指北约定 |
+| 要求中文 commit、commitlint 或 changelog | **chinese-commit-conventions** | Conventional Commits 中文适配、commitlint / husky 中文模板 |
 
-**判断依据：**
-- 项目中有中文注释、中文 README、或 .gitee 目录 → 启用中文系列技能
-- commit 历史中有中文 → 使用中文提交规范
-- 用户用中文交流 → 所有输出使用中文，优先考虑中国特色技能
+`chinese-git-workflow` 没有被显式点名就不要主动拉进来。其余三项命中语义触发条件时加载；
+用户点名任何一项时都照它执行，不要因为"看起来只是格式问题"而跳过。
 
-中国特色技能与翻译技能**叠加使用**，不互斥。例如：做代码审查时，同时使用 requesting-code-review（流程）+ chinese-code-review（风格）。
+它们与翻译技能**叠加使用**，不互斥：用户要求做中文 review 时，是
+requesting-code-review（流程）**加上** chinese-code-review（风格），不是二选一。
+
 
 ## 用户指令
 

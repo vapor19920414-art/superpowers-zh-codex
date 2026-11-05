@@ -7,7 +7,7 @@
 | 项 | 值 |
 |----|-----|
 | 创建日期 | 2026-07-13 |
-| 版本 | v1.3 |
+| 版本 | v1.5 |
 | 适用范围 | Codex CLI 0.144.1 + Claude Code（skills 共享） |
 | 关联配置 | `~/.codex/AGENTS.md`、`~/.claude/skills/scripts/skills-codex-patch.py`、memory: `codex-skills-trigger-mechanism` |
 
@@ -109,9 +109,9 @@
 - 该说什么：`检查这段中文文档的中英文空格和标点` / `做下中文文档排版`
 - 触发标志：中英文空格 / 全半角标点修正
 
-#### chinese-git-workflow（国内 Git 平台）
-- 该说什么：`帮我配 Gitee 的 SSH 凭据` / `配置极狐 GitLab 的 CI` / `做 Gitee 和 GitHub 的镜像同步`
-- 触发标志：国内平台（Gitee/Coding.net/极狐 GitLab/CNB）SSH/HTTPS/凭据/CI 配置
+#### chinese-git-workflow（国内 Git 平台，显式触发）
+- 该说什么：显式点名 `/chinese-git-workflow`，再说明 Gitee、Coding.net、极狐 GitLab 或 CNB 的配置目标
+- 触发标志：只有显式点名时加载；普通国内平台配置语义不自动触发
 
 ### 5. 测试与隔离
 
@@ -178,11 +178,11 @@ icode-skill 暂停使用（/icode 子命令体系在 Codex 无效），其承担
 
 | 变更项 | 说明 |
 |--------|------|
-| 6 个 SKILL.md description 改 Codex 兼容触发 | chinese-code-review、chinese-commit-conventions、chinese-documentation、chinese-git-workflow、english-commit-conventions（去掉 /xxx 死锁，改语义触发）、test-driven-development（改仅显式触发，不自动写测试） |
+| SKILL.md description 改 Codex 兼容触发 | chinese-code-review、chinese-commit-conventions、chinese-documentation、english-commit-conventions 改语义触发；chinese-git-workflow 保留显式触发；test-driven-development 改为仅用户授权测试代码时触发 |
 | CLAUDE.md 同步更新 | "可用 Skills"一节对应 4 行 + 第 204 行（icode 暂停、5 个 skill 恢复） |
 | 恢复 5 个被删 skill | brainstorming、writing-plans、executing-plans、systematic-debugging、verification-before-completion（从 superpowers-zh v1.6.0 包提取，description 本就是语义触发） |
 | AGENTS.md 独立维护 | 断开 `~/.codex/AGENTS.md -> CLAUDE.md` 软链，写 Codex 专用版（去除 /skill、/icode、Skill 工具等 Claude Code 专属内容，新增 Codex skills 触发机制说明） |
-| 补丁脚本 | `~/.claude/skills/scripts/skills-codex-patch.py`（idempotent），重装 superpowers-zh 后恢复历史 Codex 兼容措辞，并调用仓库内 policy overlay |
+| 补丁脚本 | `~/.claude/skills/scripts/skills-codex-patch.py`（idempotent），重装 superpowers-zh 后应用 policy overlay 恢复共享 Skills，再原子更新 Claude Code 技能说明 |
 | TDD 测试约束 | CLAUDE.md/AGENTS.md 新增 TDD 测试约束节（禁止自动写测试，仅用户明确要求时写）；test-driven-development skill description 改为仅显式触发；补丁脚本同步加入 TDD 条目 |
 | memory | `codex-skills-trigger-mechanism.md` 记录机制差异与当前状态 |
 
@@ -200,7 +200,7 @@ icode-skill 暂停使用（/icode 子命令体系在 Codex 无效），其承担
 | Claude Code 行为准则 | `~/.claude/CLAUDE.md` | Claude Code 配置 |
 | Skills 源目录 | `~/.claude/skills/` | superpowers-zh 安装位置 |
 | Skills Codex 目录 | `~/.codex/skills/*` | 软链指向 `~/.claude/skills/*` |
-| Codex 兼容补丁脚本 | `~/.claude/skills/scripts/skills-codex-patch.py` | 仓库内唯一实现；重装后恢复历史 Codex 兼容措辞，并调用本地策略 overlay |
+| Codex 兼容补丁脚本 | `~/.claude/skills/scripts/skills-codex-patch.py` | 重装后应用本地策略 overlay 恢复共享 Skills，再原子更新 Claude Code 技能说明 |
 | 本地策略应用脚本 | `~/.claude/skills/scripts/apply-local-skill-overlays` | 检查、预演或应用已审查的本地 skill 策略 |
 | 本地策略补丁 | `~/.claude/skills/overlays/codex-local-policy.patch` | 保存可重复应用的授权、审查和验证规则改动 |
 | 本速查表（Codex 侧快捷访问） | `~/.codex/skills-trigger-guide.md` | 软链指向本文档 |
@@ -214,17 +214,17 @@ icode-skill 暂停使用（/icode 子命令体系在 Codex 无效），其承担
 
 ```bash
 python3 ~/.claude/skills/scripts/skills-codex-patch.py
-~/.claude/skills/scripts/apply-local-skill-overlays --check
+bash ~/.claude/skills/scripts/apply-local-skill-overlays --check
 ```
 
 | 项 | 说明 |
 |----|------|
 | 脚本位置 | `~/.claude/skills/scripts/skills-codex-patch.py` |
-| 作用 | 第 1 层恢复 6 个 skill 的 Codex 兼容 description 及 `using-superpowers` 的平台措辞；第 2 层调用仓库内 policy overlay，恢复授权、测试、review、多 Git 根和证据新鲜度规则 |
+| 作用 | 调用作为共享 SKILL.md 唯一差异源的 policy overlay，恢复触发、授权、测试、review、多 Git 根和证据新鲜度规则；再原子更新 Claude Code 技能说明，失败时回滚本轮 overlay |
 | 特性 | idempotent；已应用时自动跳过。若上游漂移导致 overlay 不能干净应用，会安全失败并要求人工 review |
 | 重装影响 | superpowers-zh 安装会覆盖 SKILL.md 为上游版本；本脚本恢复本地 Codex 兼容层，随后用 `--check` 确认完整策略已生效 |
 
-> overlay 不会强行适配未知上游版本。若脚本失败，先查看 `git diff` 和 `scripts/apply-local-skill-overlays --dry-run` 输出，再人工迁移；不要绕过检查强制覆盖。
+> overlay 不会强行适配未知上游版本。若脚本失败，先查看 `git diff` 和 `bash scripts/apply-local-skill-overlays --dry-run` 输出，再人工迁移；不要绕过检查强制覆盖。
 
 ## 五、遗留项
 
@@ -243,3 +243,4 @@ python3 ~/.claude/skills/scripts/skills-codex-patch.py
 | 2026-07-13 | v1.2 | 补充"重装维护指引"小节，明确重装后跑补丁脚本恢复 6 个 Codex 兼容改动 |
 | 2026-07-13 | v1.3 | 修正 CLAUDE.md 核心规则第 3 条与 TDD 测试约束的冲突，改为测试按需补充 |
 | 2026-08-07 | v1.4 | 增加仓库内 policy overlay 与安全漂移检查，补齐本地策略的可恢复性 |
+| 2026-11-05 | v1.5 | 统一由 overlay 恢复共享 SKILL.md；保留 chinese-git-workflow 显式触发，并修正 Codex agent/review 契约 |

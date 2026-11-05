@@ -67,9 +67,9 @@ icode-skill 是端到端**编排框架**（步骤 0 + 1～6 主流程，另有 l
 
 ```bash
 cd ~/.claude/skills
-scripts/apply-local-skill-overlays --check
-scripts/apply-local-skill-overlays --dry-run
-scripts/apply-local-skill-overlays --apply
+bash scripts/apply-local-skill-overlays --check
+bash scripts/apply-local-skill-overlays --dry-run
+bash scripts/apply-local-skill-overlays --apply
 ```
 
 `--check` 用于确认策略是否已应用；`--dry-run` 仅判断当前上游是否可安全应用；`--apply` 才会修改文件。脚本先执行反向检查识别“已应用”状态；若上游内容漂移导致补丁无法干净应用，会安全失败并要求人工复核，不强制覆盖。
