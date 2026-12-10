@@ -34,28 +34,31 @@ metadata:
 
 ### 原则
 
-- type、scope、subject、body 均使用英文
+- type、scope、subject、body 和 footer 的说明文字均使用英文
 - subject 用祈使句、现在时（`add` 而非 `added`/`adds`）
 - 跨国协作优先用英文 scope（与代码模块名一致，便于检索）
+- 每笔非合并提交在标题后空一行写英文正文。简单合并提交可保留 Git 生成的英文标题。
 
-## 2. 英文 commit message 模板（含 Jira ticket）
+## 2. 英文 commit message 模板
 
 ```
-<type>(<scope>): <subject> (<TICKET-ID>)
+<type>(<scope>): <subject>
 
 <body>
 
-<footer>
+<footer, if applicable>
 ```
+
+有真实工单时按仓库约定放在标题或 footer。
 
 ### 完整示例
 
 ```
 feat(auth): add SSO login for internal IdP (SRT-986)
 
-- integrate corporate SAML IdP
-- support auto-provisioning for first-time users
-- fall back to password login when SSO unavailable
+Use the corporate SAML IdP to let employees sign in with existing
+accounts. Provision users on first login and retain password login
+when SSO is unavailable.
 
 Refs: SRT-986
 ```
@@ -83,13 +86,13 @@ Refs: SRT-1124, SRT-1130
 ### 规则
 
 - **type**: 必填，从类型表中选取
-- **scope**: 选填，英文模块名（与代码目录/服务名一致）
+- **scope**: 优先使用与代码目录或服务名一致的小写英文模块名，是否必填遵循仓库规范
   - 示例：`auth`、`order`、`payment`、`gateway`、`core`
 - **description**: 必填，英文祈使句，不超过 50 个字符
   - 动宾短语：`add xxx` / `fix xxx` / `refactor xxx` / `optimize xxx`
   - 不加句号结尾
   - 首字母小写（Conventional Commits 惯例，配合 commitlint `subject-case: lower-case`）
-- **TICKET-ID**: 跨国团队约定放 subject 末尾括号内，便于一眼追溯
+- **TICKET-ID**: 有真实工单时按团队约定放 subject 末尾或 footer
   - 格式 `(<PROJKEY>-<num>)`，如 `(SRT-986)`
   - 也可放 footer（见第 6 节），团队二选一统一即可
 
@@ -115,27 +118,24 @@ feat: add login SRT-986   # ticket 缺括号，难辨识
 
 ## 4. Body 编写规范
 
-Body 用英文详细说明动机、方案和影响。
+按暂存差异用英文写 1～3 个短段。正文让只看 Git 历史的人能理解这笔提交为什么做、主要改变什么，以及必要的影响或验证结果。
 
 ### 编写要点
 
-- 说明 **why**（背景/原因）
-- 说明 **how**（技术方案摘要）
-- 说明 **impact**（受影响模块/接口）
-- 每行不超过 72 个字符
-- 正文与标题之间空一行
+- **Why / what changed**：说明问题、需求或约束，写清实际改变的行为或关键机制。简单改动可合为一个短段，避免只复述标题或列文件名。
+- **Impact / validation**：按相关性说明受影响的模块、接口、默认行为、兼容性或回退路径。验证只写实跑的命令、层级或结果，区分构建、部署与实机验收。
+- **Follow-up**：已知限制、重要未验证项放最后一段或 footer；关联真实工单，涉及不兼容变更时写清迁移方法。
+- 标题与正文之间留空行，每行约 72 列。项目另有格式约定时按项目执行。
 
 ### Body 模板
 
 ```
-<background and reason>
+<Problem or requirement, and the main behavior change.>
 
-Approach:
-- <key point 1>
-- <key point 2>
-
-Impact: <affected modules or services>
+<Relevant compatibility impact, actual validation, or verification gaps.>
 ```
+
+**实际提交：** 先核对 `git diff --cached` 的范围和内容，再用 `git diff --cached --check` 检查格式。已获提交授权时，用 `git commit --file "$commit_message_file"` 读取保留真实换行的消息文件，或用多个 `-m` 参数分开标题和正文段落。提交后用 `git show -s --format=%B HEAD` 核对实际写入的消息。
 
 ## 5. Breaking Changes 标注
 
@@ -154,7 +154,7 @@ BREAKING CHANGE: /api/user/info response shape changed
 - removed deprecated nickname field, use displayName
 ```
 
-### 格式二：type 后加感叹号
+### 格式二：type 后加感叹号（标题示例）
 
 ```
 feat(api)!: restructure user info response (SRT-986)
@@ -284,7 +284,7 @@ module.exports = {
       type: 'Select the type of change:',
       scope: 'Denote the scope (optional):',
       subject: 'Write a short, imperative tense description:',
-      body: 'Provide a longer description (optional, use "|" for newlines):',
+      body: 'Explain why, what changed, and relevant impact or validation:',
       breaking: 'List any breaking changes (optional):',
       footer: 'List any Issue or Jira refs (e.g. SRT-986, #123):',
       confirmCommit: 'Confirm the commit?'
@@ -366,21 +366,22 @@ npm install -D commitizen cz-conventional-changelog
 - [ ] scope 是否为英文模块名且与代码一致
 - [ ] subject 是否为英文祈使句、小写开头、≤50 字符
 - [ ] subject 末尾是否去掉了句号
-- [ ] Jira ticket 是否按团队约定放置（subject 末尾 or footer）
-- [ ] body 是否说明了 why / how / impact
+- [ ] 真实 Jira ticket 是否按团队约定放在 subject 末尾或 footer
+- [ ] 非合并提交是否带正文，并写清动机、关键改动及相关影响或实际验证
+- [ ] 暂存区是否只有本次授权的改动，生成物、运行日志和测试产物是否已排除
 - [ ] 不兼容变更是否标注了 BREAKING CHANGE
 - [ ] 一次提交是否只做了一件事（原子性）
 
 ### 跨国协作额外注意
 
 - 时区/语言：body 用英文，避免俚语、缩写须首次出现时展开（如 `IdP (Identity Provider)`）
-- ticket 优先：每个 commit 尽量挂 ticket，便于 Jira smart-commit 自动关联
+- 有关联工单时写真实 ticket，便于 Jira 自动关联
 - 文化中立：subject/body 保持客观陈述，不带情绪化措辞
 
 ### 常见问题
 
 **Q: ticket 该放 subject 还是 footer？**
-A: 团队统一即可。subject 末尾（`feat(auth): add SSO (SRT-986)`）可一眼追溯，推荐；若 subject 已较长或开源贡献者无 ticket，放 footer `Refs: SRT-986`。
+A: 团队统一即可。可把真实 ticket 放在 subject 末尾（`feat(auth): add SSO (SRT-986)`），标题较长时可改用 footer `Refs: SRT-986`。没有关联工单时省略。
 
 **Q: 开源贡献者没有 Jira ticket 怎么办？**
 A: 关闭 `subject-pattern` 规则，footer 用 GitHub Issue（`Closes #128`）即可。内部成员提交时再带 `SRT-xxx`。

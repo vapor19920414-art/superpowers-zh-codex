@@ -97,11 +97,13 @@
 
 #### chinese-commit-conventions（中文 commit）
 - 该说什么：`帮我写个中文 commit` / `生成中文 commit message` / `配下中文 commitlint`
-- 触发标志：`类型(范围): 描述` 的 Conventional Commits 中文格式
+- 触发标志：英文 type、实际模块 scope、中文标题及 1～3 段中文正文。
 
 #### english-commit-conventions（英文 commit）
 - 该说什么：`写个英文 commit，关联 SRT-986` / `生成英文 commit message`
-- 触发标志：英文 Conventional Commits 格式 + Jira ticket 关联
+- 触发标志：英文 Conventional Commits 标题及 1～3 段英文正文。有真实工单时按项目约定关联。
+
+只说“做一笔 commit”时，也按当前项目选用相应语言规范。非合并提交的正文说明动机、关键改动和相关影响或实际验证。
 
 ### 4. 文档与 Git 平台
 

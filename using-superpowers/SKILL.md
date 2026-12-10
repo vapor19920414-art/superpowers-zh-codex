@@ -185,6 +185,7 @@ Gemini CLI 用户通过 GEMINI.md 自动获得 `references/gemini-tools.md` 的�
 它们与翻译技能**叠加使用**，不互斥：用户要求做中文 review 时，是
 requesting-code-review（流程）**加上** chinese-code-review（风格），不是二选一。
 
+用户要求拟写提交信息或执行提交时，依据本次请求、项目提交规范和仓库历史，加载中文或英文的 commit 规范。即使用户只说“做一笔 commit”，普通非合并提交也要在标题后写明动机、关键改动和相关影响或验证。
 
 ## 用户指令
 
