@@ -375,3 +375,13 @@ overlay 只包含已审查的本地 skill、prompt 和配套 helper script 策�
 14. `references/evidence_and_verification.md` 的事实分类、无日志边界或三基线规则变化 → 同时检查 `systematic-debugging` 的证据基线段。
 15. `references/evidence_and_verification.md` 或 `field-verification-boundary` 的层级定义变化 → 检查 `verification-before-completion` 的验收层级边界；继续以用户验收合同决定 required 层。
 16. `references/execution_model.md` 的 Retry/Fallback 规则变化 → 检查 `using-superpowers` 的副作用感知重试；不得引入 ICODE 专属 operation、ticket 或 policy 命令。
+
+## 十三、第八轮吸收：证据依赖、子代理等待与运行时防护（2026-12-10）
+
+本轮复核范围为 iCode `3bccd94..c51dd04`（v2.47.0），来源版本记录在此，父仓的 iCode 指针继续固定在 `3bccd94`。
+
+| 来源 | 落地位置 | 吸收内容 |
+|------|----------|----------|
+| `references/execution_model.md` | `verification-before-completion` 的证据新鲜度段 | 按结论依赖判断失效，区分计划备注与实际验收变化，将 Git 取证超时标为待验证 |
+| `references/subagent_spawn_wait.md` | `using-superpowers` 的通用规则，以及 Codex 映射、SDD、对抗审查入口 | 等待时遵守实际工具和交互上限，保留原任务，按已取得的独立结果形成结论 |
+| `steps/04_code.md` 第 11 条 | `writing-plans`、SDD 实现模板、任务审查及通用代码审查模板 | 对新增防护写明触发路径或依据，覆盖必要的外部和安全边界，复用已保证的内部不变量 |

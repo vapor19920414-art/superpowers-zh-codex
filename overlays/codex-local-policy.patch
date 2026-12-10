@@ -512,7 +512,7 @@ index b5f865f..06e0a50 100644
 +
 +不要敷衍附和。始终保持技术严谨。
 diff --git a/requesting-code-review/SKILL.md b/requesting-code-review/SKILL.md
-index 645f766..4ef6bb3 100644
+index 645f766..eae4a53 100644
 --- a/requesting-code-review/SKILL.md
 +++ b/requesting-code-review/SKILL.md
 @@ -10,7 +10,7 @@ metadata:
@@ -589,7 +589,7 @@ index 645f766..4ef6bb3 100644
  
  [子代理返回]:
    优点：架构清晰，测试真实
-@@ -77,12 +97,129 @@ HEAD_SHA=$(git rev-parse HEAD)
+@@ -77,12 +97,130 @@ HEAD_SHA=$(git rev-parse HEAD)
  [继续任务 3]
  ```
  
@@ -645,7 +645,7 @@ index 645f766..4ef6bb3 100644
 -| 借口 | 现实 |
 +**主代理实证 ≠ 自演：** 主代理用 Read/Grep 查到的代码/日志铁证（如"某函数签名确实是 X"）属事实核查，可直接 confirmed 无需对抗。**必须独立对抗的**是判断性结论--无铁证、依赖独立视角的判断，主代理自演无效。
 +
-+**显式等待（防“未等子代理返回就降级”）：** spawn 质疑者后必须等待 verdict 返回才能进入裁决。一次等待调用超时只表示“本次等待未收到新消息”，**不表示原子代理已失败**；先查询原 agent 状态并继续等待，禁止因此重复 spawn 一个仍在运行的任务。区分四种状态：
++**显式等待：** 派发质疑者后按 [子代理等待与结果核对](../using-superpowers/SKILL.md#子代理等待与结果核对) 有界等待。一次超时后先核对原任务状态，仍在运行时保留原任务。缺少可用等待能力或达到任务截止时间时，只使用已经返回并核验的裁决，其余标为待验证。区分以下状态：
 +
 +| 状态 | 含义 |
  |------|------|
@@ -655,9 +655,10 @@ index 645f766..4ef6bb3 100644
 +| `wait_continued` | 等待调用超时，但原 agent 仍运行，已继续等待 |
 +| `replacement_used` | 原 agent 已明确失败/终止或最终输出不可用，启动 1 次替代任务 |
 +| `env_no_spawn` | 环境结构性无 spawn 工具（见下方降级路径） |
++| 待验证 | 缺少可用等待能力或任务已到截止时间，结果仍未取得 |
 +
 +**子代理失败处理（最多 1 个替代任务，绝不制造重复并发）：**
-+1. 原 agent 仍为 running/pending → 继续等待，不 spawn 替代任务
++1. 原 agent 仍为 running/pending → 在宿主允许且任务仍可等待时继续等原任务
 +2. 原 agent 已明确 failed/cancelled/terminated，或最终输出为空、截断、无裁决 → 换措辞后启动 1 个替代任务；仅使用当前接口实际支持的模型或推理配置
 +3. 替代任务仍失败 → 诚实降级为 `[未验证-子代理对抗失败]`，计入待验证清单，绝不改由主代理自演裁决
 +
@@ -724,7 +725,7 @@ index 645f766..4ef6bb3 100644
  ## 红线
  
 diff --git a/requesting-code-review/code-reviewer.md b/requesting-code-review/code-reviewer.md
-index feaaf75..3282367 100644
+index feaaf75..94a72d2 100644
 --- a/requesting-code-review/code-reviewer.md
 +++ b/requesting-code-review/code-reviewer.md
 @@ -4,7 +4,7 @@
@@ -754,6 +755,15 @@ index feaaf75..3282367 100644
  
      ## 规格是一份愿景文档
  
+@@ -57,7 +55,7 @@ Task tool（general-purpose）:
+     - 错误处理到位吗？
+     - 该有类型安全的地方有吗？
+     - DRY 但没有过早抽象？
+-    - 边界情况处理了吗？
++    - 外部输入、资源释放和安全路径的必要防护是否齐备？新增的边界判断、兜底、重试或并发保护是否有触发路径、接口契约或计划依据？按实际可达条件检查，内部已保证的不变量可以复用。
+ 
+     **架构：**
+     - 设计决策合理吗？
 @@ -132,13 +130,13 @@ Task tool（general-purpose）:
      - 对没真看过的代码给反馈
      - 含糊其辞（"改进错误处理"）
@@ -772,7 +782,7 @@ index feaaf75..3282367 100644
  **审查员返回：** 优点、问题（Critical / Important / Minor）、建议、评估
  
 diff --git a/subagent-driven-development/SKILL.md b/subagent-driven-development/SKILL.md
-index 39e74bc..d090701 100644
+index 39e74bc..1fe98d2 100644
 --- a/subagent-driven-development/SKILL.md
 +++ b/subagent-driven-development/SKILL.md
 @@ -20,7 +20,7 @@ metadata:
@@ -833,7 +843,15 @@ index 39e74bc..d090701 100644
  
  **轮次数比 token 单价更要紧。** 墙钟时间和上下文成本是随子智能体花掉多少轮次而增长的，而最便宜的模型在多步工作上经常要花 2-3 倍轮次——总账反而更贵。审查者、以及依据散文式描述工作的实现者，都以中档模型为下限。当任务的计划原文里已经包含了要写的完整代码时，实现就是抄写加测试：这种实现者用最便宜的层级。单文件的机械性修复也用最便宜的层级。
  
-@@ -132,7 +132,7 @@ digraph process {
+@@ -125,14 +125,14 @@ digraph process {
+ 
+ 你粘进分派提示词里的一切、以及子智能体打印回来的一切，都会在本次会话余下的时间里常驻你的上下文，并且在之后每一轮被重新读一遍。**产物要用文件来交接。**
+ 
+-**等待已分派的子智能体：** 绝不用短超时去轮询等待接口，也绝不干坐在一次沉默的、没有上限的等待里。只要你手上还有本地活可干——更新账本、打包下一次审查、读报告——就接着干；子智能体的结果会自己送到。当你真的空了，就分段等待，每段有上限（在你的平台允许的范围内，五到十分钟），两段之间发一行状态，并对账你还活着的子智能体：把它们列出来，追一下那些干完了却没报告的。分段等待几乎保留了长等待的全部效率，同时保证一个卡住或丢失的子智能体在几分钟内就被发现，而不是拖到会话最后。
++**等待已分派的子智能体：** 先更新账本、准备审查包或读取已收到的报告。后续任务需要依赖子智能体结果时，按 [子代理等待与结果核对](../using-superpowers/SKILL.md#子代理等待与结果核对) 有界等待。取得符合证据要求的审查报告后，再通过该任务的审查关卡。
+ 
+ ### 1. 分派实现者
+ 
  分派之前记录 BASE（`git rev-parse HEAD`）——审查包和各轮修复的 diff 都要用它。
  
  - **任务简报：** 分派实现者之前，运行本技能的 `bash scripts/task-brief PLAN_FILE N`（从正在执行的项目工作树中，用脚本的绝对路径运行）——它把该任务的完整文本抽取到一个唯一命名的文件并打印路径。组织你的分派，让这份简报保持为需求的唯一来源。你的分派应包含：(1) 一行说明这个任务在项目中的位置；(2) 简报路径，引入语为"先读这个——它是你的需求，里面有要逐字使用的精确取值"；(3) 简报无从知晓的、来自前序任务的接口和决策；(4) 你对简报中注意到的任何歧义的裁定；(5) 报告文件路径和报告契约。精确取值（数字、魔法字符串、签名、测试用例）只出现在简报里。**绝不**让子智能体去读整个计划文件。
@@ -872,7 +890,7 @@ index 39e74bc..d090701 100644
  ## 常见的合理化借口
  
 diff --git a/subagent-driven-development/implementer-prompt.md b/subagent-driven-development/implementer-prompt.md
-index 4b502c4..3647b6c 100644
+index 4b502c4..67cb606 100644
 --- a/subagent-driven-development/implementer-prompt.md
 +++ b/subagent-driven-development/implementer-prompt.md
 @@ -5,8 +5,9 @@
@@ -911,7 +929,15 @@ index 4b502c4..3647b6c 100644
  
      ## 你不派发子代理
  
-@@ -130,7 +131,7 @@ Subagent (general-purpose):
+@@ -57,6 +58,7 @@ Subagent (general-purpose):
+     请牢记：
+     - 遵循计划中定义的文件结构
+     - 每个文件应有单一明确的职责和定义清晰的接口
++    - 新增边界判断、兜底、重试或并发保护时，说明触发路径、接口契约或计划依据。保留外部输入、资源释放和安全路径所需的防护，复用已验证的内部不变量。
+     - 如果你正在创建的文件超出了计划的意图规模，停下来并以
+       DONE_WITH_CONCERNS 状态报告——不要在没有计划指导的情况下自行拆分文件
+     - 如果你正在修改的现有文件已经很大或很混乱，小心操作，
+@@ -130,7 +132,7 @@ Subagent (general-purpose):
  
      然后只汇报以下内容（不超过 15 行——细节都在报告文件里）：
      - **状态：** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
@@ -1199,7 +1225,7 @@ index 04c2b91..508b56d 100755
  echo "wrote ${out}: ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
 +trap - EXIT
 diff --git a/subagent-driven-development/task-reviewer-prompt.md b/subagent-driven-development/task-reviewer-prompt.md
-index bd5ff2e..c7caf3f 100644
+index bd5ff2e..254938e 100644
 --- a/subagent-driven-development/task-reviewer-prompt.md
 +++ b/subagent-driven-development/task-reviewer-prompt.md
 @@ -8,8 +8,9 @@
@@ -1240,6 +1266,15 @@ index bd5ff2e..c7caf3f 100644
      不要为了确认他们的报告而重跑测试套件。只有当阅读代码引出一个
      现有任何运行都无法回答的具体疑问时，才去跑测试——而且是聚焦
      测试，绝不是包级套件、竞态检测运行、或反复的/高次数的循环。
+@@ -104,7 +106,7 @@ Subagent (general-purpose):
+     - 关注点分离是否干净？
+     - 错误处理是否恰当？
+     - 是否做到 DRY 而没有过早抽象？
+-    - 边界情况是否处理了？
++    - 外部输入、资源释放和安全路径的必要防护是否齐备？新增的边界判断、兜底、重试或并发保护是否有触发路径、接口契约或计划依据？按实际可达条件检查，内部已保证的不变量可以复用。
+ 
+     **测试：**
+     - 新增和改动的测试是否验证了真实行为，而非 mock？
 @@ -167,8 +169,9 @@ Subagent (general-purpose):
  ```
  
@@ -1445,7 +1480,7 @@ index d222cd7..97e6db7 100644
  license: MIT
  metadata:
 diff --git a/using-superpowers/SKILL.md b/using-superpowers/SKILL.md
-index 13f28bc..d6031bc 100644
+index 13f28bc..00ea5a9 100644
 --- a/using-superpowers/SKILL.md
 +++ b/using-superpowers/SKILL.md
 @@ -35,6 +35,21 @@ metadata:
@@ -1470,7 +1505,7 @@ index 13f28bc..d6031bc 100644
  ## 红线
  
  这些想法意味着停下——你在合理化：
-@@ -54,6 +69,77 @@ metadata:
+@@ -54,6 +69,85 @@ metadata:
  | "这样做感觉很高效" | 无纪律的行动浪费时间。技能防止这一点。 |
  | "我知道那是什么意思" | 知道概念 ≠ 使用技能。调用它。 |
  
@@ -1518,6 +1553,14 @@ index 13f28bc..d6031bc 100644
 +
 +> 本段提炼自 icode-skill `SKILL.md`「工具调用模式规范」段，泛化去除 icode 专属的 MCP 调用覆盖强制化关联，保留"批量并行 + 连续执行"核心规则。平台中性，Claude Code / Codex CLI 均适用。
 +
++## 子代理等待与结果核对
++
++- 先核对当前工具、调用授权和可用并发槽位。分别处理工具未暴露、策略禁止、容量暂满和实际调用失败。容量暂满时按槽位分批，已有独立工作时继续推进。
++- 需要等待时使用宿主实际提供的有界等待接口，每次超时服从工具允许范围和当前交互上限。有任务截止时间时也遵守剩余时间。单次等待超时后核对原任务状态，仍在运行时避免重复派发，避免用高频轮询延长等待。
++- 缺少有界等待能力或任务截止时，只整合已实际返回并核验的结果，其余标为待验证。按调用技能允许的路径做自审，并明确标注自审。需要独立裁决的后续动作以实际独立结果为前提。
++
++> 提炼自 iCode `references/subagent_spawn_wait.md` 的宿主适配与降级规则。
++
 +## 副作用感知重试
 +
 +重试前先区分动作类别和失败性质：
@@ -1548,7 +1591,7 @@ index 13f28bc..d6031bc 100644
  ## 平台适配
  
  如果你的运行环境在下面列出，请阅读对应的参考文件获取特殊说明：
-@@ -75,24 +161,22 @@ Gemini CLI 用户通过 GEMINI.md 自动获得 `references/gemini-tools.md` 的
+@@ -75,24 +169,22 @@ Gemini CLI 用户通过 GEMINI.md 自动获得 `references/gemini-tools.md` 的
  > 用于说明本 fork 原创的 chinese-* 系列 skill 何时使用。其余各节均为逐节翻译。
  
  这 4 个 chinese-* 是**参考资料，不是工作流** —— 话术模板、排版约定、平台配置差异。
@@ -1582,10 +1625,10 @@ index 13f28bc..d6031bc 100644
  ## 用户指令
  
 diff --git a/using-superpowers/references/codex-tools.md b/using-superpowers/references/codex-tools.md
-index ca65577..8433f75 100644
+index ca65577..b31a08d 100644
 --- a/using-superpowers/references/codex-tools.md
 +++ b/using-superpowers/references/codex-tools.md
-@@ -26,7 +26,7 @@ multi_agent = true
+@@ -26,30 +26,20 @@ multi_agent = true
  
  启用后，`dispatching-parallel-agents` 和 `subagent-driven-development` 这类 skill 所用的多智能体工具就可用了。**你拿到哪些工具，取决于你的模型预设选中的多智能体版本**（当前的预设跑 V2，较老的跑 V1）。当你的实际工具列表与任何表格（**包括本文这张**）不一致时，以实际工具列表为准。
  
@@ -1594,7 +1637,16 @@ index ca65577..8433f75 100644
  - **修复轮次（Fix rounds）：** 用 `followup_task` 唤回实现者 —— 它会送达你的消息、触发一个回合，并在 harness 已经回收该子代理时透明地把它重新装载回来。绝不要因为「派生出去的 agent 不能再被发消息」这种想当然而重新派一个新的实现者；在 V2 上它**总是**可以。
  - **生命周期（Lifecycle）：** **V2 没有 `close_agent`。** 完成的子代理会在需要槽位时被自动回收，放着不管不产生任何成本。只有 V1 会话才有 `close_agent` —— 在那里，审查者返回审查结果后就关掉它，每个实现者在其任务的审查通过后关掉。
  - **模型名：** 绝不要把 skill、表格或旧会话里的模型名直接抄进 `spawn_agent` 而不先对照你**当前**的 spawn 允许列表 —— V2 只接受具备 V2 能力的预设，其余会直接硬报错。
-@@ -41,15 +41,7 @@ multi_agent = true
+ 
+ ## 等待子代理
+ 
+-`wait_agent` 是**事件订阅，不是轮询**：一次长等待会在子代理产生信箱活动的那一刻醒来，延迟和短等待完全一样。短超时轮询什么也换不到，却每次都要付一次工具调用 —— 以及一次上下文重新计费。在实测会话里，大约**三分之二**的 wait 调用都是超时的短轮询。
++遵循 [子代理等待与结果核对](../SKILL.md#子代理等待与结果核对)。还有本地工作时继续推进。需要等待时，若当前会话提供 `wait_agent`，在工具允许的 `timeout_ms` 范围内选择同时满足交互上限和任务剩余时间的值。
+ 
+-- 只要你手上还有本地工作，就**完全不要等**。已完成子代理的最终回答会被推进你的信箱，随你的下一个回合一起到达。
+-- 当你确实空闲、且还有子代理在跑时，按**有界的时间段**等待：`wait_agent` 的 `timeout_ms` 设 300000-600000（5-10 分钟）。每一段结束后 —— 无论是被唤醒还是超时 —— 发一行状态、跑一次 `list_agents`，并追查任何「已完成但没汇报」的子代理。绝不要把小于五分钟的轮询叠着用；事件订阅唤醒一个有界时间段的速度和唤醒一次短轮询一样快。
+-- 完成邮件**无法唤醒一个空闲的控制者**（它送达时不触发回合）；覆盖这个空闲窗口正是 `wait_agent` 唯一的职责。一段等待在毫无活动的情况下超时，是让你去做对账的信号，**不是**让你把下一段缩短的理由。
++收到结果后核对回报与任务范围。超时且状态未知时，若当前会话提供 `list_agents`，用它核对原任务是否仍在运行、已完成或已失败。仍在运行的任务继续使用原句柄。缺少可用等待接口时，沿用通用规则标明未返回的结果。
  
  ## 派生时的模型路由
  
@@ -1611,7 +1663,7 @@ index ca65577..8433f75 100644
  
  ## 环境检测
  
-@@ -68,9 +60,9 @@ BRANCH=$(git branch --show-current)
+@@ -68,9 +58,9 @@ BRANCH=$(git branch --show-current)
  
  ## Codex App 的收尾
  
@@ -1624,7 +1676,7 @@ index ca65577..8433f75 100644
 -agent 仍然可以跑测试、暂存文件，并输出建议的分支名、commit message 和 PR 描述供用户复制。
 +agent 仍然可以运行已授权的验证，并输出建议的分支名、commit message 和 PR 描述供用户复制。只有用户明确授权后才精确暂存和提交任务范围内的文件；不得用 `git add -A` 收入无关改动。
 diff --git a/verification-before-completion/SKILL.md b/verification-before-completion/SKILL.md
-index 6d77bf0..14543a3 100644
+index 6d77bf0..d1fbdf8 100644
 --- a/verification-before-completion/SKILL.md
 +++ b/verification-before-completion/SKILL.md
 @@ -12,6 +12,8 @@ metadata:
@@ -1636,18 +1688,21 @@ index 6d77bf0..14543a3 100644
  **核心原则：** 始终用证据支撑结论。
  
  **对这条规则敷衍了事，就等于违背了它的精神。**
-@@ -40,6 +42,32 @@ metadata:
+@@ -40,6 +42,35 @@ metadata:
  跳过任何一步 = 说谎，不是验证
  ```
  
 +## 证据新鲜度与增量修改
 +
-+验证证据只对它实际覆盖的那版产物有效。完成验证后又发生任何代码、配置、计划或依赖变化时：
++验证证据只对它实际覆盖的产物和条件有效。完成验证后又发生代码、配置、计划、依赖或验收条件变化时：
 +
-+1. 旧证据对受影响结论自动失效，不得继续引用为“已通过”。
-+2. 重新读取受影响文件和当前 diff，判断哪些调用链、需求点和验证命令需要重跑。
-+3. 至少重跑覆盖新增改动及其上下游影响的验证；无法重跑的部分标“待验证”并说明原因。
-+4. 更新交付摘要，明确旧结论是否仍成立；不得只追加“补了一点修改”而沿用旧完成声明。
++1. 对照当前 diff 与原验证使用的代码、配置、Git 根及版本、需求和验收条件，判断哪些结论受影响。只追加约定的实现备注时，确认计划正文和该验证依赖的条件均未变化后，可保留对应的原证据。
++2. 重跑覆盖受影响结论及其上下游影响的验证。无法确认依赖条件保持一致或无法重跑时，把对应结论标为“待验证”，并说明缺口。
++3. 更新交付摘要，注明哪些结论已重验、哪些仍引用原证据及其适用范围。
++
++Git 根、HEAD 或 diff 读取超时时，将依赖该次读取的结论标为“待验证”。重新取得事实后再判断工作区是否变化，保留其他 Git 根已经核实的证据。
++
++> 提炼自 iCode `references/execution_model.md` 的输入边界与取证失败处理。
 +
 +## 多 Git 根验证边界
 +
@@ -1669,7 +1724,7 @@ index 6d77bf0..14543a3 100644
  ## 常见失败模式
  
  | 结论 | 需要 | 不够格 |
-@@ -58,7 +86,7 @@ metadata:
+@@ -58,7 +89,7 @@ metadata:
  - 验证前就表达满意（"太好了！"、"完美！"、"搞定！"等）
  - 即将提交/推送/创建 PR 却没有验证
  - 信任代理的成功报告
@@ -1678,7 +1733,7 @@ index 6d77bf0..14543a3 100644
  - 想着"就这一次"
  - 累了想赶紧收工
  - **任何暗示成功但实际未运行验证的措辞**
-@@ -73,7 +101,7 @@ metadata:
+@@ -73,7 +104,7 @@ metadata:
  | "Linter 通过了" | Linter ≠ 编译器 |
  | "代理说成功了" | 独立验证 |
  | "我累了" | 疲劳 ≠ 借口 |
@@ -1687,7 +1742,7 @@ index 6d77bf0..14543a3 100644
  | "换个说法这条规则就不适用了" | 精神大于字面 |
  
  ## 关键模式
-@@ -84,12 +112,14 @@ metadata:
+@@ -84,12 +115,14 @@ metadata:
  ❌ "应该能通过了" / "看起来对了"
  ```
  
@@ -1703,7 +1758,7 @@ index 6d77bf0..14543a3 100644
  **构建：**
  ```
  ✅ [运行构建] [看到：exit 0] "构建通过"
-@@ -108,6 +138,15 @@ metadata:
+@@ -108,6 +141,15 @@ metadata:
  ❌ 信任代理报告
  ```
  
@@ -1719,7 +1774,7 @@ index 6d77bf0..14543a3 100644
  ## 何时使用
  
  **以下情况之前必须使用：**
-@@ -124,3 +163,60 @@ metadata:
+@@ -124,3 +166,60 @@ metadata:
  - 暗示成功
  - 任何传达完成/正确性的沟通
  
@@ -1781,7 +1836,7 @@ index 6d77bf0..14543a3 100644
 +
 +这没有商量余地。
 diff --git a/writing-plans/SKILL.md b/writing-plans/SKILL.md
-index aae8251..cd96fbb 100644
+index aae8251..72f29cf 100644
 --- a/writing-plans/SKILL.md
 +++ b/writing-plans/SKILL.md
 @@ -12,14 +12,13 @@ metadata:
@@ -1802,7 +1857,7 @@ index aae8251..cd96fbb 100644
  
  ## 范围检查
  
-@@ -38,16 +37,17 @@ metadata:
+@@ -38,16 +37,23 @@ metadata:
  
  ## 任务粒度定界
  
@@ -1823,10 +1878,16 @@ index aae8251..cd96fbb 100644
 +- "逐项核对验收标准" - 一步
 +- 只有用户已授权新增/修改测试时，才加入测试代码和 TDD 步骤
 +- 只有用户或已批准的计划明确授权提交时，才加入 Commit 步骤
++
++### 运行时防护
++
++计划新增边界判断、兜底、重试或并发保护时，写明触发路径、接口契约或计划依据，并说明如何验证。外部输入、资源释放和安全路径须覆盖必要防护。同一信任域内已由前置校验或类型保证的不变量，复用这些保证，避免重复检查。
++
++> 提炼自 iCode `steps/04_code.md` 的实现克制规则。
  
  ## 计划文档头部
  
-@@ -73,7 +73,7 @@ metadata:
+@@ -73,7 +79,7 @@ metadata:
  
  ## 审查重点（Review Focus）
  
@@ -1835,7 +1896,7 @@ index aae8251..cd96fbb 100644
  
  ---
  ```
-@@ -86,31 +86,27 @@ metadata:
+@@ -86,31 +92,27 @@ metadata:
  **文件：**
  - 创建：`exact/path/to/file.py`
  - 修改：`exact/path/to/existing.py:123-145`
@@ -1877,7 +1938,7 @@ index aae8251..cd96fbb 100644
  
  ```bash
  git add tests/path/test.py src/path/file.py
-@@ -122,8 +118,8 @@ git commit -m "feat: add specific feature"
+@@ -122,8 +124,8 @@ git commit -m "feat: add specific feature"
  
  当实现者能根据一个步骤**恰好写出一种合理的东西**时，这个步骤就写完了。要求就这一条：无歧义，而不是完整。每一类步骤只带上让它无歧义的内容，不多带：
  
@@ -1888,7 +1949,7 @@ index aae8251..cd96fbb 100644
  - **验证步骤：** 要运行的命令，以及代表通过的输出。
  - **引用另一个任务：** 那个任务的 Interfaces 块说明要用什么；计划不重复那个任务的代码。
  
-@@ -139,7 +135,7 @@ git commit -m "feat: add specific feature"
+@@ -139,7 +141,7 @@ git commit -m "feat: add specific feature"
  
  **3. 类型一致性：** 后续任务中使用的类型、方法签名和属性名是否与前面任务中定义的一致？任务 3 中叫 `clearLayers()` 但任务 7 中叫 `clearFullLayers()` 就是 bug。
  
@@ -1897,7 +1958,7 @@ index aae8251..cd96fbb 100644
  
  **5. 比例：** 拿计划的长度和规格比一比。一份比它所实现的规格长好几倍的计划，是程序的抄本，不是计划。如果代码块占了文档的大半，就把函数体换成签名、测试名和断言，然后检查每个步骤是否仍然无歧义。
  
-@@ -147,11 +143,11 @@ git commit -m "feat: add specific feature"
+@@ -147,11 +149,11 @@ git commit -m "feat: add specific feature"
  
  ## 执行交接
  
@@ -1911,7 +1972,7 @@ index aae8251..cd96fbb 100644
  
  - **子代理驱动** - 每个任务由一个全新子代理实现，并在下一个任务开始前由一个全新审查者检查，最后再做一次覆盖整个分支的审查。最彻底；代价是每个任务、每次审查各一个全新上下文。
  - **原生执行** - 我在当前会话里按这个运行环境的方式亲自实现每个任务，最后由一个跑在最强模型上的全新审查者检查整个分支。最便宜、最快；直到最后才有独立审查。会话用中档模型就能跑好，因为计划已经承载了设计。
-@@ -160,7 +156,7 @@ git commit -m "feat: add specific feature"
+@@ -160,7 +162,7 @@ git commit -m "feat: add specific feature"
  
  **已经给出执行方式时：**
  
