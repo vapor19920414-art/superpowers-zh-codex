@@ -1,7 +1,7 @@
 ---
 name: chinese-code-review
 description: 中文 review 沟通参考——话术模板、分级标注（必须修复/建议修改/仅供参考）、国内团队常见反模式应对。当用户要求做中文代码评审、请求 review 他人代码、或在中文团队语境下需要给出 review 意见时调用；用户未明确提出 review 需求时不自动触发。
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:

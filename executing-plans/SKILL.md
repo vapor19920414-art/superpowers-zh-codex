@@ -1,7 +1,7 @@
 ---
 name: executing-plans
 description: 当你要在当前会话里亲自担任实现者执行一份实现计划时使用——你的人类伙伴选择了内联执行，或者没有可用的子智能体工具
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
@@ -43,36 +43,36 @@ digraph process {
     subgraph cluster_per_task {
         label="每个任务";
         "task-start: 简报 + BASE; 读简报" [shape=box];
-        "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" [shape=box];
+        "按顺序做各步: 运行并核对已授权的验证" [shape=box];
         "步骤输出与计划的 Expected 一致?" [shape=diamond];
         "计划错了? 裁决并记账。代码错了? systematic-debugging" [shape=box];
-        "按已授权的提交步骤提交；否则保留工作区改动" [shape=box];
+        "按授权提交或保留工作区改动" [shape=box];
         "完成契约满足?" [shape=diamond];
-        "task-done: 跑最终验证, 结果记进账本; 标记待办完成" [shape=box];
+        "task-done: 跑测试, 结果记进账本; 标记待办完成" [shape=box];
     }
 
     "准备: 工作树、工作区 + 账本、读计划 + 规格、起飞前扫描" [shape=box];
     "还有任务?" [shape=diamond];
     "最终整分支审查 (有条件就用全新审查者)" [shape=box];
-    "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本" [shape=box];
-    "最终审查干净: 删除本计划的工作区" [shape=box];
+    "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本" [shape=box];
+    "最终审查干净: 核实授权再清理工作区" [shape=box];
     "使用 finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
 
     "准备: 工作树、工作区 + 账本、读计划 + 规格、起飞前扫描" -> "task-start: 简报 + BASE; 读简报";
-    "task-start: 简报 + BASE; 读简报" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出";
-    "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" -> "步骤输出与计划的 Expected 一致?";
+    "task-start: 简报 + BASE; 读简报" -> "按顺序做各步: 运行并核对已授权的验证";
+    "按顺序做各步: 运行并核对已授权的验证" -> "步骤输出与计划的 Expected 一致?";
     "步骤输出与计划的 Expected 一致?" -> "计划错了? 裁决并记账。代码错了? systematic-debugging" [label="否"];
-    "计划错了? 裁决并记账。代码错了? systematic-debugging" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出";
-    "步骤输出与计划的 Expected 一致?" -> "按已授权的提交步骤提交；否则保留工作区改动" [label="是, 最后一步"];
-    "按已授权的提交步骤提交；否则保留工作区改动" -> "完成契约满足?";
-    "完成契约满足?" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" [label="否 - 把任务做完"];
-    "完成契约满足?" -> "task-done: 跑最终验证, 结果记进账本; 标记待办完成" [label="是"];
-    "task-done: 跑最终验证, 结果记进账本; 标记待办完成" -> "还有任务?";
+    "计划错了? 裁决并记账。代码错了? systematic-debugging" -> "按顺序做各步: 运行并核对已授权的验证";
+    "步骤输出与计划的 Expected 一致?" -> "按授权提交或保留工作区改动" [label="是, 最后一步"];
+    "按授权提交或保留工作区改动" -> "完成契约满足?";
+    "完成契约满足?" -> "按顺序做各步: 运行并核对已授权的验证" [label="否 - 把任务做完"];
+    "完成契约满足?" -> "task-done: 跑测试, 结果记进账本; 标记待办完成" [label="是"];
+    "task-done: 跑测试, 结果记进账本; 标记待办完成" -> "还有任务?";
     "还有任务?" -> "task-start: 简报 + BASE; 读简报" [label="是"];
     "还有任务?" -> "最终整分支审查 (有条件就用全新审查者)" [label="否"];
-    "最终整分支审查 (有条件就用全新审查者)" -> "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本";
-    "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本" -> "最终审查干净: 删除本计划的工作区";
-    "最终审查干净: 删除本计划的工作区" -> "使用 finishing-a-development-branch";
+    "最终整分支审查 (有条件就用全新审查者)" -> "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本";
+    "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本" -> "最终审查干净: 核实授权再清理工作区";
+    "最终审查干净: 核实授权再清理工作区" -> "使用 finishing-a-development-branch";
 }
 ```
 
@@ -84,7 +84,7 @@ digraph process {
 
 工作区和账本与 subagent-driven-development 共用——同一个目录、同一种格式——所以一个计划可以在执行中途换执行方式，新的执行者从同一个账本接着做。
 
-- **每个计划拥有自己的工作区：** 技能启动时，运行 `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
+- **每个计划拥有自己的工作区：** 技能启动时，运行 `bash "<技能目录>/subagent-driven-development/scripts/sdd-workspace" PLAN_FILE`（当前目录保持为目标项目工作树）——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
 - 到 `<工作区>/progress.md` 查本计划的账本。如果它的第一行点名的是你的计划文件，那么带有 `Task <N>: complete` 行的任务就是**已完成**——不要重做；从第一个没有该行的任务处继续。即使你的上下文已经不记得做过它们，账本记录的提交或工作区变更仍是恢复依据：压缩之后，相信账本、`git status` 和 `git log`，而不是你自己的记忆。如果账本第一行点名的是另一个计划文件，那是另一个计划的进度：原地别动，另起你自己的新账本。
 - 创建账本时，把它的身份写在第一行：`# SDD ledger — plan: <计划文件路径>`。
 - `git clean -fdx` 会毁掉工作区（它是被 git 忽略的草稿区）；如果发生了，从 `git log` 恢复。
@@ -101,7 +101,7 @@ digraph process {
 
 ### 1. 接下任务
 
-- 运行本技能的 `bash scripts/task-start PLAN_FILE N`。它一次调用就打印出简报路径和 BASE（这个任务的范围从哪个提交切出）。每个任务都要读简报，包括你在准备阶段就记得的那些：你记得的是摘要，简报里有精确的取值、签名和验证要求。
+- 运行本技能的 `scripts/task-start PLAN_FILE N`（从正在执行的项目工作树中，用脚本的绝对路径运行）。它一次调用就打印出简报路径和 BASE（这个任务的范围从哪个提交切出）。每个任务都要读简报，包括你在准备阶段就记得的那些：你记得的是摘要，简报里有精确的取值、签名和测试用例。
 - 把该任务的待办标为 in_progress。
 
 每一次工具调用都是一轮，要把你的整个上下文重读一遍。记账顺着干活一起做——账本追加和对应变更（以及获授权时的提交）放在同一次调用里，绝不单独占一次调用。
@@ -116,7 +116,7 @@ digraph process {
 - **代码错了。** 使用 systematic-debugging。找到原因；绝不为了让步骤输出对上而去修补症状。
 - **计划错了**——某一步与规格矛盾、前序任务的接口与本任务消费的不一致、一条根本跑不通的命令。对能满足规格的最小改动作出裁决，以 `Task <N>: Ruling: <发现> — <你决定了什么，以及为什么>` 记进账本，然后继续。裁决是被携带的，而不是被记住的：后面碰同一个接口的任务，从账本里读到它。
 
-只有用户或计划已明确授权提交时，才按计划的提交步骤提交；否则保留工作区改动。审查范围从 BASE 切出，绝不用 `HEAD~1`，并包含当前 staged、unstaged 和 untracked 改动。
+只有用户或计划已明确授权提交时，才按授权提交或保留工作区改动；否则保留工作区改动。审查范围从 BASE 切出，绝不用 `HEAD~1`，并包含当前 staged、unstaged 和 untracked 改动。
 
 ### 3. 完成契约
 
@@ -131,15 +131,17 @@ digraph process {
 
 ### 4. 完成任务
 
-运行本技能的 `bash scripts/task-done PLAN_FILE N BASE -- <验证命令>`，验证命令用简报为整个任务点名的那一条。它会运行验证、把完整输出保存在工作区、打印末尾，并且——只有在验证通过时——往账本追加完成行：
+运行本技能的 `scripts/task-done PLAN_FILE N BASE -- <测试命令>`（从正在执行的项目工作树中，用脚本的绝对路径运行），测试命令用简报为整个任务点名的那一条。它会跑测试、把完整输出保存在工作区、打印末尾，并且——只有在测试通过时——往账本追加完成行：
 
-`Task <N>: complete (changes <base7>..<head7> + working tree, validation: <command> → <result>)`
+`Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)`
 
 失败的运行什么都不记录；任务没有完成。记录成功后，把待办标为完成，接下一个任务。
 
 ## 最终审查
 
-运行 `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查；审查包必须包含提交范围及当前 staged、unstaged、untracked 改动。
+在目标项目工作树运行 `bash "<技能目录>/subagent-driven-development/scripts/review-package" PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查。
+
+有多个 Git 根时，按 requesting-code-review 的 `{REVIEW_SCOPES}` 逐个准备审查包或等价的分层 diff。
 
 **有子智能体工具时：** 分派全新审查者——整分支审查是一项判断性任务——使用 requesting-code-review 的 [code-reviewer.md](../requesting-code-review/code-reviewer.md)，附上审查包路径、计划和规格的路径、计划的「审查重点（Review Focus）」一节（如果有的话）原文照录（即计划的验证没有覆盖到的输入类别和失败模式——审查者会逐条刻意检查），以及一个指向账本中 `Ruling:` 行的指针，好让它掂量你做过的那些决定。默认继承当前模型；只有 skill 明确要求角色路由且当前工具允许时，才用 `fork_turns: "none"` 同时覆盖模型与推理强度。这是整次运行唯一买下的全新上下文。不要跳过它，也不要用你自己读一遍 diff 来代替它。
 
@@ -228,7 +230,7 @@ Critical 和 Important 发现由你自己修——在这里你就是实现者—
 - README 缺少用法示例
 - recovery.js 可以把 verify/repair 拆成两个文件
 
-[删除本计划的工作区 —— 记录现在在 git 里]
+[确认已获清理授权且证据已保存后，删除本计划的临时工作区]
 
 正在使用 finishing-a-development-branch。
 ```

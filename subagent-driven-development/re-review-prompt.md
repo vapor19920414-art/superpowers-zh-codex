@@ -11,6 +11,7 @@ Subagent (general-purpose):
   description: "复审任务 N 第 R 轮修复"
   fork_turns: "none"
   model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
+  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
   prompt: |
     你正在复审一个任务的一轮修复。之前的审查产生了一批发现，
     一个实现者已经尝试修复它们。你的工作是给每条发现下结论、

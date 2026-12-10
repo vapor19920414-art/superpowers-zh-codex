@@ -1,80 +1,90 @@
 #!/usr/bin/env bash
-# Generate a review package covering committed, staged, unstaged, and
-# untracked changes, written to a file the reviewer reads in one call.
-# Using the recorded per-task BASE (not HEAD~1) keeps multi-commit tasks intact.
+# 生成审查包，覆盖提交区间、暂存、未暂存和未跟踪的改动。
 #
-# Usage: review-package PLAN_FILE BASE HEAD [OUTFILE]
-# Default OUTFILE: <repo-root>/.superpowers/sdd/<plan-basename>/review-<base7>..<head7>[-N].diff
-# Existing packages are never overwritten; -N preserves each uncommitted fix round.
+# Usage: review-package [-C DIR] PLAN_FILE BASE HEAD [OUTFILE]
+# Default OUTFILE: <repo-root>/.superpowers/sdd/<plan-basename>/review-<base7>..<head7>.diff
+# 同一区间复审使用编号后缀，保留之前的审查包。
+# The repository is the one sdd-repo names; -C DIR runs as if started in DIR,
+# as in sdd-workspace.
 set -euo pipefail
 
+here=$(cd "$(dirname "$0")" && pwd)
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
 if [ $# -lt 3 ] || [ $# -gt 4 ]; then
-  echo "usage: review-package PLAN_FILE BASE HEAD [OUTFILE]" >&2
+  echo "usage: review-package [-C DIR] PLAN_FILE BASE HEAD [OUTFILE]" >&2
   exit 2
 fi
 
 plan=$1
-base=$2
-head=$3
 [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
 
-git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
-git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
+# Invoke via bash rather than direct exec: some extractors (Python zipfile)
+# strip Unix exec bits when unpacking marketplace packages (#2040).
+repo=$("${BASH:-bash}" "$here/sdd-repo" --with-commit)
 
-# Range guards (exit 3): BASE must anchor the current checkout. HEAD may equal
-# BASE because a task can legitimately leave only uncommitted changes.
-git merge-base --is-ancestor "$base" "$head" || { echo "HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
-[ "$(git rev-parse "$head^{commit}")" = "$(git rev-parse HEAD)" ] || { echo "HEAD argument must resolve to the current checkout HEAD" >&2; exit 3; }
+base=$(git -C "$repo" rev-parse --verify --quiet --end-of-options "$2^{commit}") || { echo "bad BASE: $2" >&2; exit 2; }
+head=$(git -C "$repo" rev-parse --verify --quiet --end-of-options "$3^{commit}") || { echo "bad HEAD: $3" >&2; exit 2; }
+
+# BASE 可以等于 HEAD，此时工作区仍可能有待审变更。
+git -C "$repo" merge-base --is-ancestor "$base" "$head" || { echo "HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
+[ "$head" = "$(git -C "$repo" rev-parse HEAD)" ] || { echo "HEAD argument must resolve to the current checkout HEAD" >&2; exit 3; }
 
 if [ $# -eq 4 ]; then
   out=$4
 else
-  # Invoke via bash rather than direct exec: some extractors (Python zipfile)
-  # strip Unix exec bits when unpacking marketplace packages (#2040).
-  dir=$("${BASH:-bash}" "$(cd "$(dirname "$0")" && pwd)/sdd-workspace" "$plan")
-  stem="$dir/review-$(git rev-parse --short "$base")..$(git rev-parse --short "$head")"
+  dir=$("${BASH:-bash}" "$here/sdd-workspace" "$plan")
+  stem="$dir/review-$(git -C "$repo" rev-parse --short "$base")..$(git -C "$repo" rev-parse --short "$head")"
   out="$stem.diff"
   n=2
-  while [ -e "$out" ]; do
+  while ! (set -o noclobber; : > "$out") 2>/dev/null; do
+    [ -e "$out" ] || [ -L "$out" ] || { echo "cannot create review package: $out" >&2; exit 1; }
     out="$stem-$n.diff"
     n=$((n + 1))
   done
+  trap 'rm -f -- "$out"' EXIT
 fi
 
 {
   echo "# Review package: ${base}..${head} + working tree"
   echo
   echo "## Commits"
-  git log --oneline "${base}..${head}" || true
+  git -C "$repo" log --oneline "${base}..${head}"
   echo
   echo "## Working tree status"
-  git status --short --untracked-files=all
+  git -C "$repo" status --short --untracked-files=all
   echo
-  echo "## Committed files changed"
-  git diff --stat "$base" "$head"
+  echo "## Files changed"
+  git -C "$repo" diff --stat "$base" "$head"
   echo
-  echo "## Committed diff"
-  git diff --binary -U10 "$base" "$head"
+  echo "## Diff"
+  git -C "$repo" diff --binary -U10 "$base" "$head"
   echo
   echo "## Staged files changed"
-  git diff --cached --stat "$head"
+  git -C "$repo" diff --cached --stat "$head"
   echo
   echo "## Staged diff"
-  git diff --cached --binary -U10 "$head"
+  git -C "$repo" diff --cached --binary -U10 "$head"
   echo
   echo "## Unstaged files changed"
-  git diff --stat
+  git -C "$repo" diff --stat
   echo
   echo "## Unstaged diff"
-  git diff --binary -U10
+  git -C "$repo" diff --binary -U10
   echo
   echo "## Untracked files"
-  while IFS= read -r -d '' path; do
+  git -C "$repo" ls-files --others --exclude-standard -z | while IFS= read -r -d '' path; do
+    [[ "$repo/$path" -ef "$out" ]] && continue
     echo
-    echo "### $path"
-    git diff --no-index --binary -U10 -- /dev/null "$path" || [ $? -eq 1 ]
-  done < <(git ls-files --others --exclude-standard -z)
+    printf '### %s\n' "$path"
+    git -C "$repo" diff --no-index --binary -U10 -- /dev/null "$path" || [ "$?" -eq 1 ] || exit 1
+  done
 } > "$out"
 
-commits=$(git rev-list --count "${base}..${head}")
+commits=$(git -C "$repo" rev-list --count "${base}..${head}")
 echo "wrote ${out}: ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
+trap - EXIT

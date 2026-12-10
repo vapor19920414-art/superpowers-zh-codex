@@ -1,7 +1,7 @@
 ---
 name: diagnosing-superpowers
 description: 当一次 superpowers 会话出了问题、你的人类伙伴想知道原因时使用——重复劳动、无视计划、磕磕绊绊、结果质量差、某个技能没触发、"太慢了"、"为什么这么贵"、"它到底在干什么"——或者想给 superpowers 维护者整理一份 bug 报告；适用于当前会话，或按 id / 路径指定的过往会话，任何工具均可
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
@@ -32,20 +32,21 @@ metadata:
    每个候选及理由，没有就写"none"。枚举子智能体的会话记录。创建
    `~/.superpowers/diagnosing-superpowers/<session-id>/`，把路径告诉你的伙伴，
    在其中填写 `templates/case.md`，环境与技能观察遵循其中的来源标注规则。
-3. **分诊。** 先亲自读报告问题附近的那一段。然后为每个维度派发一个分析员子智能体；
-   七个维度始终全部运行，但按当前可用并发槽位分批派发，不要求七个同时运行。
-   每个都给它：案例文件路径、`prompts/analyst-common.md`，以及 `prompts/` 下的一个
+3. **分诊。** 先亲自读报告问题附近的那一段。七个维度都要覆盖。有子智能体工具时，
+   按可用槽位分批派发，每位分析员都收到：案例文件路径、`prompts/analyst-common.md`，以及 `prompts/` 下的一个
    维度文件：`skill-timeline.md`、
    `plan-adherence.md`、`repeated-work.md`、`stumbles.md`、
    `quality-evidence.md`、`request-conflicts.md`、`cost-and-time.md`。
-   会话记录很长时，按轮次范围拆分一个维度，同样按可用槽位分批。凡是返回的发现没有 `path:line`，一律丢弃。
+   会话记录很长时，按轮次范围拆分一个维度，同样按可用槽位分批。没有子智能体工具时，
+   按上述维度逐一自审并在报告中注明。每条发现都需提供 `path:line`。
 4. **报告。** 按顺序填写 `templates/report.md` 的每一节，写入工作区，展示出来，
    并给出路径。核对被引用的内容实际能证明什么，并保留支撑它的案例；符号链接别名
    不算冗余副本。
 5. **GitHub issue** —— 当报告 §7 写的是 possible 或 likely，或你的伙伴要求时。
    按 `references/github-issues.md` 在已开放和已关闭的 issue 中搜索这些症状。
    展示匹配结果，建议把报告补充到最接近的那条。如果都不匹配，填写
-   `templates/issue.md`，写入工作区，展示确切文本，获得批准后才创建 issue。
+   `templates/issue.md`，提交者信息引用伙伴的原始请求，真人摘要必须由伙伴自己填写。
+   摘要还是占位文字时只交付草稿；摘要填好后展示最终确切文本，获得批准后才创建 issue。
    `gh` 不能附加文件；如果有打包材料，把路径给你的伙伴，让他们在浏览器里附上。
 6. **导出** —— 只在你的伙伴要求打包时进行；绝不主动打包。如果受理时的目标是 bug
    报告，说一次"可以按需提供脱敏后的打包材料"，然后等待。询问脱敏级别，并说明每一级

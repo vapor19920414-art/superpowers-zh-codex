@@ -1,7 +1,7 @@
 ---
 name: chinese-commit-conventions
 description: 中文 commit 与 changelog 配置参考——Conventional Commits 中文适配、commitlint/husky/commitizen 中文模板、conventional-changelog 中文配置。当用户要求生成中文 commit message、配置中文 commitlint/husky/commitizen、或需要中文 changelog 时调用；用户未明确提出 commit 规范需求时不自动触发。
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:

@@ -1,7 +1,7 @@
 ---
 name: chinese-documentation
 description: 中文文档排版参考——中英文空格、全半角标点、术语保留、链接格式、中文文案排版指北约定。当用户要求做中文文档排版、检查中英文空格/全半角标点、或需要中文文案排版规范时调用；用户未明确提出文档排版需求时不自动触发。
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:

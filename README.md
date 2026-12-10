@@ -77,6 +77,8 @@ bash ~/.claude/skills/scripts/apply-local-skill-overlays --check
 原子更新 Claude Code 的技能说明；后一步失败时会回滚本轮新应用的 overlay。发现未知上游
 漂移时会停止并要求人工审查，不会强制覆盖。
 
+当前 overlay 以 superpowers-zh `v1.9.1` 的 `skills/` 内容为基线。迁移到新版本时，先核对本地授权和审查规则，再分别验证干净上游的首次应用与合并后工作树的重复运行。
+
 ## 进一步阅读
 
 - [Codex Skills 触发机制与维护指南](doc/codex-skills-trigger-guide.md)

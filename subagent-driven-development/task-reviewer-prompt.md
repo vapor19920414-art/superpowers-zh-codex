@@ -10,6 +10,7 @@ Subagent (general-purpose):
   description: "审查任务 N（规格 + 质量）"
   fork_turns: "none"
   model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
+  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
   prompt: |
     你正在审查一个任务的实现：先看它是否与需求匹配，再看它是否
     构建良好。这是一个任务范围内的关卡，不是合并审查——覆盖整个

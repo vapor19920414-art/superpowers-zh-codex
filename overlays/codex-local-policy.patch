@@ -1,18 +1,45 @@
 diff --git a/brainstorming/SKILL.md b/brainstorming/SKILL.md
-index 4b0a990..1c53316 100644
+index 4272819..79fd63a 100644
 --- a/brainstorming/SKILL.md
 +++ b/brainstorming/SKILL.md
-@@ -99,7 +99,7 @@ metadata:
- - "怎么做"里他们自己定下的部分，照他们定下的样子写
- - 留给建造者决定的部分
+@@ -21,7 +21,7 @@ metadata:
+ - **要紧的信息都在请求里了**（"把图标改成矢车菊蓝"）。这是一个快速、明确的任务。直接做，并说明你做了什么。
+ - **缺了某些不简单的东西。** 开始对话。
  
--**放在哪里：** 在软件仓库里，放到 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` 并 commit。其他情况，问一下。你的人类伙伴的偏好优先于这两种默认。
+-开始实现之前，你必须按顺序完成：
++快速、明确、低风险的任务可以沿用请求直接执行。其他任务开始实现前，按顺序完成：
+ 1. 单独用一条消息展示实现方案，让你的人类伙伴选择（见「展示实现方案」）。
+ 2. 写设计文档，短版或完整版（见「判断工作规模」）。
+ 3. 获得他们对这份文档的批准。
+@@ -105,7 +105,7 @@ metadata:
+ | 一个小改动 | 简短版：把已经一起讨论过的内容写下来 |
+ | 一个项目 | 下文的完整书面设计 |
+ 
+-不论短版还是完整版，设计文档都要有「实现方案」部分：考虑过哪两到三种方式、各有什么取舍、他们选了哪一个以及为什么。他们在对话里先选，你随后才写文档。
++短版和完整版都交代采用的实现方案和理由。有多个可行方案时，记录比较和选择；只有一条合理路径时说明理由。设计可在对话中给出，按下面的约定决定是否落盘。
+ 
+ 如果做到一半它变大了，停下来，说明情况，把规模升一级。
+ 
+@@ -124,7 +124,7 @@ metadata:
+ 
+ 对一个小改动，短设计也涵盖以上各点，每点一两句，直接交给你的人类伙伴，不做建造者检查。
+ 
+-**放在哪里：** 在软件仓库里，放到 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` 并 commit。其他情况，选一个合理位置并说明放在哪里。你的人类伙伴的偏好优先于这两种默认。
 +**放在哪里：** 只有用户明确要求落盘、项目已有同类文档约定，或已批准的流程要求保存时，才写入软件仓库；默认路径为 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`。其他情况保留在对话里。只有得到明确授权时才 commit。你的人类伙伴的偏好优先于这些默认。
  
- **建造者检查（builder check）：** 用本目录下的 `builder-check-prompt.md` 派发一个全新的子代理。告诉你的人类伙伴你要开始整理文档时，说明会先有一位审阅者读一遍，你可能会带着几个问题回来一次。检查结果回来之前，不要把文档交给他们。把建造者提出的问题分成三堆：
+ **建造者检查（builder check，仅项目）：** 用本目录下的 `builder-check-prompt.md` 派发一个全新的子代理。告诉你的人类伙伴你要开始整理文档时，说明会先有一位审阅者读一遍，你可能会带着几个问题回来一次。检查结果回来之前，不要把文档交给他们。把建造者提出的问题分成三堆：
  
+@@ -137,7 +137,7 @@ metadata:
+ <HARD-GATE>
+ 在你的人类伙伴批准设计文档之前，什么都不构建：小改动批准短版，项目批准完整版。构建包括编写产品代码、搭建脚手架、安装依赖、创建项目，以及调用实现类技能。阅读和探索没问题。
+ 
+-两个例外。如果他们选择了跳过提问，这个技能就结束了，这道关卡也随之结束。一个他们同意过的 spike 可以去构建；它始终标注为一次性的，而要保留它的产出是一个新的需求，要重新走这道关卡。
++快速、明确、低风险的任务沿用请求直接执行。用户明确选择跳过提问时，按请求和现有授权执行。用户同意的一次性 spike 可以构建，保留其产出属于新增需求，需重新确认。
+ 
+ 设计文档获批之后，下一步是计划：调用 writing-plans，不调用任何其他技能。
+ </HARD-GATE>
 diff --git a/chinese-code-review/SKILL.md b/chinese-code-review/SKILL.md
-index 923bef6..67d6f35 100644
+index f23b0dd..05d77ad 100644
 --- a/chinese-code-review/SKILL.md
 +++ b/chinese-code-review/SKILL.md
 @@ -1,6 +1,6 @@
@@ -20,7 +47,7 @@ index 923bef6..67d6f35 100644
  name: chinese-code-review
 -description: 中文 review 沟通参考——话术模板、分级标注（必须修复/建议修改/仅供参考）、国内团队常见反模式应对。仅在用户显式 /chinese-code-review 时调用，不要根据上下文自动触发。
 +description: 中文 review 沟通参考——话术模板、分级标注（必须修复/建议修改/仅供参考）、国内团队常见反模式应对。当用户要求做中文代码评审、请求 review 他人代码、或在中文团队语境下需要给出 review 意见时调用；用户未明确提出 review 需求时不自动触发。
- version: "1.0.0"
+ version: "1.9.1"
  license: MIT
  metadata:
 @@ -115,56 +115,11 @@ function calculateDiscount(level: MemberLevel, amount: number): number {
@@ -85,7 +112,7 @@ index 923bef6..67d6f35 100644
  ## 常见反模式与对策
  
 diff --git a/chinese-commit-conventions/SKILL.md b/chinese-commit-conventions/SKILL.md
-index 860ed58..7285a2e 100644
+index 1aaf0fc..836f481 100644
 --- a/chinese-commit-conventions/SKILL.md
 +++ b/chinese-commit-conventions/SKILL.md
 @@ -1,6 +1,6 @@
@@ -93,11 +120,11 @@ index 860ed58..7285a2e 100644
  name: chinese-commit-conventions
 -description: 中文 commit 与 changelog 配置参考——Conventional Commits 中文适配、commitlint/husky/commitizen 中文模板、conventional-changelog 中文配置。仅在用户显式 /chinese-commit-conventions 时调用，不要根据上下文自动触发。
 +description: 中文 commit 与 changelog 配置参考——Conventional Commits 中文适配、commitlint/husky/commitizen 中文模板、conventional-changelog 中文配置。当用户要求生成中文 commit message、配置中文 commitlint/husky/commitizen、或需要中文 changelog 时调用；用户未明确提出 commit 规范需求时不自动触发。
- version: "1.0.0"
+ version: "1.9.1"
  license: MIT
  metadata:
 diff --git a/chinese-documentation/SKILL.md b/chinese-documentation/SKILL.md
-index a0387eb..2f14dd1 100644
+index acf14f5..01dbc64 100644
 --- a/chinese-documentation/SKILL.md
 +++ b/chinese-documentation/SKILL.md
 @@ -1,6 +1,6 @@
@@ -105,11 +132,11 @@ index a0387eb..2f14dd1 100644
  name: chinese-documentation
 -description: 中文文档排版参考——中英文空格、全半角标点、术语保留、链接格式、中文文案排版指北约定。仅在用户显式 /chinese-documentation 时调用，不要根据上下文自动触发。
 +description: 中文文档排版参考——中英文空格、全半角标点、术语保留、链接格式、中文文案排版指北约定。当用户要求做中文文档排版、检查中英文空格/全半角标点、或需要中文文案排版规范时调用；用户未明确提出文档排版需求时不自动触发。
- version: "1.0.0"
+ version: "1.9.1"
  license: MIT
  metadata:
 diff --git a/chinese-git-workflow/SKILL.md b/chinese-git-workflow/SKILL.md
-index a801140..adb3d10 100644
+index ee32ce5..bb1b85e 100644
 --- a/chinese-git-workflow/SKILL.md
 +++ b/chinese-git-workflow/SKILL.md
 @@ -182,72 +182,11 @@ dev/zhangsan/feat-login      # 个人开发分支
@@ -190,7 +217,7 @@ index a801140..adb3d10 100644
  ## CI/CD 平台适配
  
 diff --git a/diagnosing-superpowers/SKILL.md b/diagnosing-superpowers/SKILL.md
-index 65dcb1a..cc633f3 100644
+index d2a639f..9025a2d 100644
 --- a/diagnosing-superpowers/SKILL.md
 +++ b/diagnosing-superpowers/SKILL.md
 @@ -32,12 +32,13 @@ metadata:
@@ -198,18 +225,19 @@ index 65dcb1a..cc633f3 100644
     `~/.superpowers/diagnosing-superpowers/<session-id>/`，把路径告诉你的伙伴，
     在其中填写 `templates/case.md`，环境与技能观察遵循其中的来源标注规则。
 -3. **分诊。** 先亲自读报告问题附近的那一段。然后为每个维度并行派发一个分析员子智能体，
-+3. **分诊。** 先亲自读报告问题附近的那一段。然后为每个维度派发一个分析员子智能体；
-+   七个维度始终全部运行，但按当前可用并发槽位分批派发，不要求七个同时运行。
-    每个都给它：案例文件路径、`prompts/analyst-common.md`，以及 `prompts/` 下的一个
+-   每个都给它：案例文件路径、`prompts/analyst-common.md`，以及 `prompts/` 下的一个
++3. **分诊。** 先亲自读报告问题附近的那一段。七个维度都要覆盖。有子智能体工具时，
++   按可用槽位分批派发，每位分析员都收到：案例文件路径、`prompts/analyst-common.md`，以及 `prompts/` 下的一个
     维度文件：`skill-timeline.md`、
     `plan-adherence.md`、`repeated-work.md`、`stumbles.md`、
     `quality-evidence.md`、`request-conflicts.md`、`cost-and-time.md`。
 -   会话记录很长时，按轮次范围拆分一个维度。凡是返回的发现没有 `path:line`，一律丢弃。
-+   会话记录很长时，按轮次范围拆分一个维度，同样按可用槽位分批。凡是返回的发现没有 `path:line`，一律丢弃。
++   会话记录很长时，按轮次范围拆分一个维度，同样按可用槽位分批。没有子智能体工具时，
++   按上述维度逐一自审并在报告中注明。每条发现都需提供 `path:line`。
  4. **报告。** 按顺序填写 `templates/report.md` 的每一节，写入工作区，展示出来，
     并给出路径。核对被引用的内容实际能证明什么，并保留支撑它的案例；符号链接别名
     不算冗余副本。
-@@ -61,7 +62,7 @@ metadata:
+@@ -62,7 +63,7 @@ metadata:
  
  ## 速查
  
@@ -219,7 +247,7 @@ index 65dcb1a..cc633f3 100644
  | 抱怨 | 先读、先讲 |
  |---|---|
 diff --git a/dispatching-parallel-agents/SKILL.md b/dispatching-parallel-agents/SKILL.md
-index 0e6dd10..032b2c6 100644
+index 77b361d..3b39904 100644
 --- a/dispatching-parallel-agents/SKILL.md
 +++ b/dispatching-parallel-agents/SKILL.md
 @@ -167,4 +167,3 @@ Task("修复 tool-approval-race-conditions.test.ts 的失败")
@@ -228,7 +256,7 @@ index 0e6dd10..032b2c6 100644
  4. **抽查** - 智能体可能犯系统性错误
 -
 diff --git a/executing-plans/SKILL.md b/executing-plans/SKILL.md
-index 4e0c06e..e801153 100644
+index 3e668da..1ac84df 100644
 --- a/executing-plans/SKILL.md
 +++ b/executing-plans/SKILL.md
 @@ -12,15 +12,15 @@ metadata:
@@ -250,47 +278,55 @@ index 4e0c06e..e801153 100644
  
  只有四件事会让你停下，也只有这四件：不可逆或破坏性的操作；涉及安全的动作；这个工作树之外、按惯例应当先问一声的副作用（合并、推送到共享分支、发布）；以及一个坏到每条前进路径都只能靠猜的计划。遇到这四类，停下来问。
  
-@@ -43,12 +43,12 @@ digraph process {
+@@ -43,10 +43,10 @@ digraph process {
      subgraph cluster_per_task {
          label="每个任务";
          "task-start: 简报 + BASE; 读简报" [shape=box];
 -        "按顺序做各步: TDD, 跑每个验证, 读每份输出" [shape=box];
-+        "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" [shape=box];
++        "按顺序做各步: 运行并核对已授权的验证" [shape=box];
          "步骤输出与计划的 Expected 一致?" [shape=diamond];
          "计划错了? 裁决并记账。代码错了? systematic-debugging" [shape=box];
 -        "按计划的提交步骤提交" [shape=box];
-+        "按已授权的提交步骤提交；否则保留工作区改动" [shape=box];
++        "按授权提交或保留工作区改动" [shape=box];
          "完成契约满足?" [shape=diamond];
--        "task-done: 跑测试, 结果记进账本; 标记待办完成" [shape=box];
-+        "task-done: 跑最终验证, 结果记进账本; 标记待办完成" [shape=box];
+         "task-done: 跑测试, 结果记进账本; 标记待办完成" [shape=box];
      }
- 
+@@ -54,44 +54,44 @@ digraph process {
      "准备: 工作树、工作区 + 账本、读计划 + 规格、起飞前扫描" [shape=box];
-@@ -59,15 +59,15 @@ digraph process {
+     "还有任务?" [shape=diamond];
+     "最终整分支审查 (有条件就用全新审查者)" [shape=box];
+-    "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本" [shape=box];
+-    "最终审查干净: 删除本计划的工作区" [shape=box];
++    "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本" [shape=box];
++    "最终审查干净: 核实授权再清理工作区" [shape=box];
      "使用 finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
  
      "准备: 工作树、工作区 + 账本、读计划 + 规格、起飞前扫描" -> "task-start: 简报 + BASE; 读简报";
 -    "task-start: 简报 + BASE; 读简报" -> "按顺序做各步: TDD, 跑每个验证, 读每份输出";
 -    "按顺序做各步: TDD, 跑每个验证, 读每份输出" -> "步骤输出与计划的 Expected 一致?";
-+    "task-start: 简报 + BASE; 读简报" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出";
-+    "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" -> "步骤输出与计划的 Expected 一致?";
++    "task-start: 简报 + BASE; 读简报" -> "按顺序做各步: 运行并核对已授权的验证";
++    "按顺序做各步: 运行并核对已授权的验证" -> "步骤输出与计划的 Expected 一致?";
      "步骤输出与计划的 Expected 一致?" -> "计划错了? 裁决并记账。代码错了? systematic-debugging" [label="否"];
 -    "计划错了? 裁决并记账。代码错了? systematic-debugging" -> "按顺序做各步: TDD, 跑每个验证, 读每份输出";
 -    "步骤输出与计划的 Expected 一致?" -> "按计划的提交步骤提交" [label="是, 最后一步"];
 -    "按计划的提交步骤提交" -> "完成契约满足?";
 -    "完成契约满足?" -> "按顺序做各步: TDD, 跑每个验证, 读每份输出" [label="否 - 把任务做完"];
--    "完成契约满足?" -> "task-done: 跑测试, 结果记进账本; 标记待办完成" [label="是"];
--    "task-done: 跑测试, 结果记进账本; 标记待办完成" -> "还有任务?";
-+    "计划错了? 裁决并记账。代码错了? systematic-debugging" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出";
-+    "步骤输出与计划的 Expected 一致?" -> "按已授权的提交步骤提交；否则保留工作区改动" [label="是, 最后一步"];
-+    "按已授权的提交步骤提交；否则保留工作区改动" -> "完成契约满足?";
-+    "完成契约满足?" -> "按顺序做各步: 跑每个授权范围内的验证, 读每份输出" [label="否 - 把任务做完"];
-+    "完成契约满足?" -> "task-done: 跑最终验证, 结果记进账本; 标记待办完成" [label="是"];
-+    "task-done: 跑最终验证, 结果记进账本; 标记待办完成" -> "还有任务?";
++    "计划错了? 裁决并记账。代码错了? systematic-debugging" -> "按顺序做各步: 运行并核对已授权的验证";
++    "步骤输出与计划的 Expected 一致?" -> "按授权提交或保留工作区改动" [label="是, 最后一步"];
++    "按授权提交或保留工作区改动" -> "完成契约满足?";
++    "完成契约满足?" -> "按顺序做各步: 运行并核对已授权的验证" [label="否 - 把任务做完"];
+     "完成契约满足?" -> "task-done: 跑测试, 结果记进账本; 标记待办完成" [label="是"];
+     "task-done: 跑测试, 结果记进账本; 标记待办完成" -> "还有任务?";
      "还有任务?" -> "task-start: 简报 + BASE; 读简报" [label="是"];
      "还有任务?" -> "最终整分支审查 (有条件就用全新审查者)" [label="否"];
-     "最终整分支审查 (有条件就用全新审查者)" -> "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本";
-@@ -78,20 +78,20 @@ digraph process {
+-    "最终整分支审查 (有条件就用全新审查者)" -> "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本";
+-    "重新定级, 然后: Critical/Important → 一轮修复, 每个修复 RED→GREEN + 全套件绿; Minor → 账本" -> "最终审查干净: 删除本计划的工作区";
+-    "最终审查干净: 删除本计划的工作区" -> "使用 finishing-a-development-branch";
++    "最终整分支审查 (有条件就用全新审查者)" -> "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本";
++    "重新定级, 然后: Critical/Important → 一轮修复, 运行授权范围内的复现和回归验证; Minor → 账本" -> "最终审查干净: 核实授权再清理工作区";
++    "最终审查干净: 核实授权再清理工作区" -> "使用 finishing-a-development-branch";
+ }
+ ```
  
  ## 准备
  
@@ -301,9 +337,9 @@ index 4e0c06e..e801153 100644
  
  工作区和账本与 subagent-driven-development 共用——同一个目录、同一种格式——所以一个计划可以在执行中途换执行方式，新的执行者从同一个账本接着做。
  
--- **每个计划拥有自己的工作区：** 技能启动时，运行 `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
+-- **每个计划拥有自己的工作区：** 技能启动时，运行 `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`（从正在执行的项目工作树中，用脚本的绝对路径运行）——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
 -- 到 `<工作区>/progress.md` 查本计划的账本。如果它的第一行点名的是你的计划文件，那么带有 `Task <N>: complete` 行的任务就是**已完成**——不要重做；从第一个没有该行的任务处继续。即使你的上下文已经不记得做过它们，它们的提交也确实存在于 git 中：压缩之后，相信账本和 `git log`，而不是你自己的记忆。如果账本第一行点名的是另一个计划文件，那是另一个计划的进度：原地别动，另起你自己的新账本。
-+- **每个计划拥有自己的工作区：** 技能启动时，运行 `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE`——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
++- **每个计划拥有自己的工作区：** 技能启动时，运行 `bash "<技能目录>/subagent-driven-development/scripts/sdd-workspace" PLAN_FILE`（当前目录保持为目标项目工作树）——它会打印这个计划专属的、被 git 忽略的目录（`<repo-root>/.superpowers/sdd/<计划文件名>/`），**本计划**的一切产物都放在那里：账本、简报、审查包。别的计划的目录不属于你，不读也不写。
 +- 到 `<工作区>/progress.md` 查本计划的账本。如果它的第一行点名的是你的计划文件，那么带有 `Task <N>: complete` 行的任务就是**已完成**——不要重做；从第一个没有该行的任务处继续。即使你的上下文已经不记得做过它们，账本记录的提交或工作区变更仍是恢复依据：压缩之后，相信账本、`git status` 和 `git log`，而不是你自己的记忆。如果账本第一行点名的是另一个计划文件，那是另一个计划的进度：原地别动，另起你自己的新账本。
  - 创建账本时，把它的身份写在第一行：`# SDD ledger — plan: <计划文件路径>`。
  - `git clean -fdx` 会毁掉工作区（它是被 git 忽略的草稿区）；如果发生了，从 `git log` 恢复。
@@ -315,12 +351,8 @@ index 4e0c06e..e801153 100644
  
  任务 1 之前，扫描计划中任务之间的冲突。计划的 Interfaces 块告诉你该看哪里：每个消费前序任务产出的任务，对应账本里的一行——两个任务、一方产出的东西对照另一方消费的东西、以及你的发现。什么都不共享的任务不占行；任务之间什么都不共享的计划，只记一行 `Pre-flight: no shared interfaces`。以规格为有约束力的权威，对每一行翻出的冲突作出裁决，把裁决记在那一行旁边，然后开始任务 1。每个任务自身的文本在你读它的简报时再检查，不在这里。
  
-@@ -101,14 +101,14 @@ digraph process {
- 
- ### 1. 接下任务
- 
--- 运行本技能的 `scripts/task-start PLAN_FILE N`。它一次调用就打印出简报路径和 BASE（这个任务的范围从哪个提交切出）。每个任务都要读简报，包括你在准备阶段就记得的那些：你记得的是摘要，简报里有精确的取值、签名和测试用例。
-+- 运行本技能的 `bash scripts/task-start PLAN_FILE N`。它一次调用就打印出简报路径和 BASE（这个任务的范围从哪个提交切出）。每个任务都要读简报，包括你在准备阶段就记得的那些：你记得的是摘要，简报里有精确的取值、签名和验证要求。
+@@ -104,11 +104,11 @@ digraph process {
+ - 运行本技能的 `scripts/task-start PLAN_FILE N`（从正在执行的项目工作树中，用脚本的绝对路径运行）。它一次调用就打印出简报路径和 BASE（这个任务的范围从哪个提交切出）。每个任务都要读简报，包括你在准备阶段就记得的那些：你记得的是摘要，简报里有精确的取值、签名和测试用例。
  - 把该任务的待办标为 in_progress。
  
 -每一次工具调用都是一轮，要把你的整个上下文重读一遍。记账顺着干活一起做——账本追加和提交放在同一次调用里，绝不单独占一次调用。
@@ -338,7 +370,7 @@ index 4e0c06e..e801153 100644
  - **计划错了**——某一步与规格矛盾、前序任务的接口与本任务消费的不一致、一条根本跑不通的命令。对能满足规格的最小改动作出裁决，以 `Task <N>: Ruling: <发现> — <你决定了什么，以及为什么>` 记进账本，然后继续。裁决是被携带的，而不是被记住的：后面碰同一个接口的任务，从账本里读到它。
  
 -按计划的提交步骤提交。一个任务跨好几个提交没问题；审查范围从 BASE 切出，绝不用 `HEAD~1`。
-+只有用户或计划已明确授权提交时，才按计划的提交步骤提交；否则保留工作区改动。审查范围从 BASE 切出，绝不用 `HEAD~1`，并包含当前 staged、unstaged 和 untracked 改动。
++只有用户或计划已明确授权提交时，才按授权提交或保留工作区改动；否则保留工作区改动。审查范围从 BASE 切出，绝不用 `HEAD~1`，并包含当前 staged、unstaged 和 untracked 改动。
  
  ### 3. 完成契约
  
@@ -351,29 +383,21 @@ index 4e0c06e..e801153 100644
  - 简报里的每一行 `Expected:` 都和真实输出对照过。
  - 每一处对简报的偏离，在账本里都有一行 `Ruling:`。
  
-@@ -131,17 +131,17 @@ digraph process {
- 
- ### 4. 完成任务
- 
--运行本技能的 `scripts/task-done PLAN_FILE N BASE -- <测试命令>`，测试命令用简报为整个任务点名的那一条。它会跑测试、把完整输出保存在工作区、打印末尾，并且——只有在测试通过时——往账本追加完成行：
-+运行本技能的 `bash scripts/task-done PLAN_FILE N BASE -- <验证命令>`，验证命令用简报为整个任务点名的那一条。它会运行验证、把完整输出保存在工作区、打印末尾，并且——只有在验证通过时——往账本追加完成行：
- 
--`Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)`
-+`Task <N>: complete (changes <base7>..<head7> + working tree, validation: <command> → <result>)`
- 
- 失败的运行什么都不记录；任务没有完成。记录成功后，把待办标为完成，接下一个任务。
+@@ -139,9 +139,11 @@ digraph process {
  
  ## 最终审查
  
--运行 `../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查。
-+运行 `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查；审查包必须包含提交范围及当前 staged、unstaged、untracked 改动。
+-运行 `../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行）（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查。
++在目标项目工作树运行 `bash "<技能目录>/subagent-driven-development/scripts/review-package" PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），并基于它打印出的文件做审查。
  
 -**有子智能体工具时：** 在可用的最强模型上分派审查者——整分支审查是一项判断性任务——使用 requesting-code-review 的 [code-reviewer.md](../requesting-code-review/code-reviewer.md)，附上审查包路径、计划和规格的路径、计划的「审查重点（Review Focus）」一节（如果有的话）原文照录（即计划的测试没有覆盖到的输入类别和失败模式——审查者会逐条刻意检查），以及一个指向账本中 `Ruling:` 行的指针，好让它掂量你做过的那些决定。显式指定模型；省略模型会继承会话的模型，而那未必是最强的。这是整次运行唯一买下的全新上下文。不要跳过它，也不要用你自己读一遍 diff 来代替它。
++有多个 Git 根时，按 requesting-code-review 的 `{REVIEW_SCOPES}` 逐个准备审查包或等价的分层 diff。
++
 +**有子智能体工具时：** 分派全新审查者——整分支审查是一项判断性任务——使用 requesting-code-review 的 [code-reviewer.md](../requesting-code-review/code-reviewer.md)，附上审查包路径、计划和规格的路径、计划的「审查重点（Review Focus）」一节（如果有的话）原文照录（即计划的验证没有覆盖到的输入类别和失败模式——审查者会逐条刻意检查），以及一个指向账本中 `Ruling:` 行的指针，好让它掂量你做过的那些决定。默认继承当前模型；只有 skill 明确要求角色路由且当前工具允许时，才用 `fork_turns: "none"` 同时覆盖模型与推理强度。这是整次运行唯一买下的全新上下文。不要跳过它，也不要用你自己读一遍 diff 来代替它。
  
  **没有子智能体工具时：** 读 code-reviewer.md，并在最后一个任务的账本行之后，作为单独的一轮，自己对着审查包做那次审查。往账本写 `Final review: self-review (no subagent tool)`，并在你的最终消息里说明：作者自审比全新审查者弱，合并前这是否足够，由你的人类伙伴决定。
  
-@@ -150,7 +150,7 @@ digraph process {
+@@ -150,7 +152,7 @@ digraph process {
  - **Critical 和 Important** 进入修复轮。
  - **Minor** 以 `Final: minor (deferred): <一句话>` 记进账本，并写进你最终消息的"延后的 Minor"一节。Minor 永远不进入修复轮，也永远不会变成裁决——裁决是针对冲突的决定，不是一条"我没采纳这个打磨建议"的备注。
  
@@ -382,7 +406,7 @@ index 4e0c06e..e801153 100644
  
  一条你决定不修的发现，就是一个裁决——`Final: Ruling: <发现> — <为什么代码可以维持原样> — <如果错了代价是什么>`——它会通过裁决清单送到你的人类伙伴面前。没有第二轮修复。
  
-@@ -158,7 +158,7 @@ Critical 和 Important 发现由你自己修——在这里你就是实现者—
+@@ -158,7 +160,7 @@ Critical 和 Important 发现由你自己修——在这里你就是实现者—
  
  在删除任何东西之前，把账本里所有含 `Ruling:` 的行按你作出它们的顺序收集到最终消息的"我作出的裁决"一节，每条都带上如果错了的代价；把每一行 `minor (deferred)` 收集到"延后的 Minor"一节。两份清单都必须完整。你的最终消息，是你代表你的人类伙伴作出的那些决定——以及你选择不处理的那些发现——送到他们面前的唯一地方。
  
@@ -391,7 +415,7 @@ index 4e0c06e..e801153 100644
  
  使用 finishing-a-development-branch。
  
-@@ -170,17 +170,19 @@ Critical 和 Important 发现由你自己修——在这里你就是实现者—
+@@ -170,11 +172,65 @@ Critical 和 Important 发现由你自己修——在这里你就是实现者—
  | "计划里的代码是对的，跳过看测试失败这一步" | 一个你从没见它失败过的测试什么也证明不了。它就是一步。跑它。 |
  | "我最后再跑全套件，不用每一步都跑" | 每步都跑，你才知道是哪一步弄坏的。任务结束时那次运行是契约，不是替代品。 |
  | "这里计划错了，我直接做对的就行" | 做对的，并且把裁决记进账本。不记账的偏离是一个暗中做出的决定。 |
@@ -405,77 +429,62 @@ index 4e0c06e..e801153 100644
 -| "修复很明显，不需要先写一个失败的测试" | 失败的测试是这条发现真实存在、并且现在已经消失的唯一证明。没有它，你手里只有一份 diff 和一个希望。 |
 +| "修复很明显，不需要验证复现" | 先用授权范围内的最小命令复现，再证明它消失；已授权修改测试时用 RED-GREEN，未授权时使用现有测试或原问题复现路径。 |
  | "我顺手把 Minor 也修了吧" | 你修的每个 Minor，都是一个你伙伴没要的测试、一次修复、一次套件运行。记进账本；由你伙伴决定。 |
- 
- ## 示例工作流
- 
++
++## 示例工作流
++
 +下面示例假定用户已经明确授权修改测试和逐任务提交；未获相应授权时，改用现有验证并保留工作区改动。
 +
- ```
- 你：我正在使用 executing-plans 技能以内联方式实现这份计划。
- 
-diff --git a/executing-plans/scripts/task-done b/executing-plans/scripts/task-done
-index e5fc6a9..416451d 100755
---- a/executing-plans/scripts/task-done
-+++ b/executing-plans/scripts/task-done
-@@ -1,16 +1,16 @@
- #!/usr/bin/env bash
- # Close one task of an inline plan execution in a single call: run the task's
--# test command, keep its full output in the workspace, print the tail, and —
-+# validation command, keep its full output in the workspace, print the tail, and —
- # only if the command succeeded — append the completion line to the ledger.
- # A failing command records nothing: the task is not complete.
- #
--# Usage: task-done PLAN_FILE TASK_NUMBER BASE -- TEST_COMMAND [ARGS...]
-+# Usage: task-done PLAN_FILE TASK_NUMBER BASE -- VALIDATION_COMMAND [ARGS...]
- #   BASE is the SHA task-start printed; the completion line records BASE..HEAD.
- # Exit: the test command's exit status.
- set -euo pipefail
- 
- if [ $# -lt 5 ] || [ "$4" != "--" ]; then
--  echo "usage: task-done PLAN_FILE TASK_NUMBER BASE -- TEST_COMMAND [ARGS...]" >&2
-+  echo "usage: task-done PLAN_FILE TASK_NUMBER BASE -- VALIDATION_COMMAND [ARGS...]" >&2
-   exit 2
- fi
- 
-@@ -22,7 +22,7 @@ sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
- 
- git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
- 
--dir=$("$sdd/sdd-workspace" "$plan")
-+dir=$("${BASH:-bash}" "$sdd/sdd-workspace" "$plan")
- log="$dir/task-${n}-tests.log"
- ledger="$dir/progress.md"
- 
-@@ -41,12 +41,12 @@ rc=0
- 
- tail -n 5 "$log"
- if [ "$rc" -ne 0 ]; then
--  echo "task-done: test command exited $rc; Task $n NOT recorded (full output: $log)" >&2
-+  echo "task-done: validation command exited $rc; Task $n NOT recorded (full output: $log)" >&2
-   exit "$rc"
- fi
- 
- last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1) || last="(no output)"
- [ -f "$ledger" ] || printf '# SDD ledger — plan: %s\n' "$plan" > "$ledger"
--line="Task $n: complete (commits $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD), tests: $cmd → $last)"
-+line="Task $n: complete (changes $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD) + working tree, validation: $cmd → $last)"
- printf '%s\n' "$line" >> "$ledger"
- echo "ledger: $line"
-diff --git a/executing-plans/scripts/task-start b/executing-plans/scripts/task-start
-index fab75b5..25c0541 100755
---- a/executing-plans/scripts/task-start
-+++ b/executing-plans/scripts/task-start
-@@ -20,7 +20,7 @@ plan=$1
- n=$2
- sdd="$(cd "$(dirname "$0")/../../subagent-driven-development/scripts" && pwd)"
- 
--out=$("$sdd/task-brief" "$plan" "$n")
-+out=$("${BASH:-bash}" "$sdd/task-brief" "$plan" "$n")
- brief=$(printf '%s\n' "$out" | sed -n 's/^wrote \(.*\): [0-9][0-9]* lines$/\1/p')
- [ -n "$brief" ] || { echo "task-brief did not report a path: $out" >&2; exit 1; }
- 
++```
++你：我正在使用 executing-plans 技能以内联方式实现这份计划。
++
++[准备：工作树已核实]
++[读计划一次：docs/superpowers/plans/feature-plan.md；规格已读]
++[解析工作区：sdd-workspace docs/superpowers/plans/feature-plan.md —— 里面没有账本，全新开始]
++[起飞前扫描：2 行共享接口、4 行自洽性，均无问题；已写入账本]
++[为所有任务创建待办]
++
++任务 1：钩子安装脚本
++
++[task-start plan 1 → 简报已读；BASE a1b2c3d]
++[步骤 1：写失败的测试 —— 已写]
++[步骤 2：运行 —— FAIL：install_hook not defined。与 Expected 一致。]
++[步骤 3：实现 —— 已写]
++[步骤 4：运行 —— PASS 1/1。与 Expected 一致。]
++[步骤 5：提交 —— d4e5f6a]
++[契约：测试已运行，输出已读，无偏离]
++[task-done plan 1 a1b2c3d -- npm test -- hooks → 账本：Task 1: complete (commits a1b2c3d..d4e5f6a, tests: npm test -- hooks → 1/1 pass)]
++
++任务 2：恢复模式
++
++[task-start plan 2 → 简报已读；BASE d4e5f6a]
++[步骤 2：运行失败的测试 —— FAIL，但是导入错误：任务 1 导出的是
++ installHook，简报消费的是 install_hook]
++[裁决：简报里的消费方名称相对于任务 1 的 Produces 块是笔误；
++ 用 installHook —— 账本：Task 2: Ruling: install_hook → installHook — matches Task 1 Produces — cost if wrong: one rename]
++[步骤 2-5 按计划进行；提交 b7c8d9e]
++[task-done plan 2 d4e5f6a -- npm test -- recovery → 账本：Task 2: complete (commits d4e5f6a..b7c8d9e, tests: npm test -- recovery → 8/8 pass)]
++
++...
++
++[所有任务之后：review-package plan MERGE_BASE HEAD；分派 code-reviewer，最强模型]
++审查者：一条 Important 发现 —— 进度上报间隔被写死了。两条 Minor。
++[重新定级：Important 成立；Minor → 作为延后项记进账本]
++[修复轮：test_progress_interval_configurable RED → 抽出 PROGRESS_INTERVAL → GREEN；套件 12/12；提交]
++[账本：Final: fixed hardcoded interval — test_progress_interval_configurable RED→GREEN, suite 12/12]
++
++我作出的裁决：
++- 任务 2：install_hook → installHook（简报笔误；如果错了的代价：一次重命名）
++
++延后的 Minor：
++- README 缺少用法示例
++- recovery.js 可以把 verify/repair 拆成两个文件
++
++[确认已获清理授权且证据已保存后，删除本计划的临时工作区]
++
++正在使用 finishing-a-development-branch。
++```
 diff --git a/receiving-code-review/SKILL.md b/receiving-code-review/SKILL.md
-index 129a4a7..fed0167 100644
+index b5f865f..06e0a50 100644
 --- a/receiving-code-review/SKILL.md
 +++ b/receiving-code-review/SKILL.md
 @@ -209,3 +209,23 @@ metadata:
@@ -503,7 +512,7 @@ index 129a4a7..fed0167 100644
 +
 +不要敷衍附和。始终保持技术严谨。
 diff --git a/requesting-code-review/SKILL.md b/requesting-code-review/SKILL.md
-index 6dd3c5d..e3eed35 100644
+index 645f766..4ef6bb3 100644
 --- a/requesting-code-review/SKILL.md
 +++ b/requesting-code-review/SKILL.md
 @@ -10,7 +10,7 @@ metadata:
@@ -763,12 +772,12 @@ index feaaf75..3282367 100644
  **审查员返回：** 优点、问题（Critical / Important / Minor）、建议、评估
  
 diff --git a/subagent-driven-development/SKILL.md b/subagent-driven-development/SKILL.md
-index 7813495..4c3179c 100644
+index 39e74bc..d090701 100644
 --- a/subagent-driven-development/SKILL.md
 +++ b/subagent-driven-development/SKILL.md
 @@ -20,7 +20,7 @@ metadata:
  
- **持续执行：** 不要在任务之间停下来向你的人类伙伴确认。不间断地执行计划里的所有任务。唯一该停下的理由是：你无法解决的 BLOCKED 状态、确实妨碍推进的歧义，或所有任务已完成。"我该继续吗？"之类的询问和进度小结都在浪费他们的时间——他们让你执行计划，那就执行。
+ **持续执行：** 不要在任务之间停下来向你的人类伙伴确认。不间断地执行计划里的所有任务。唯一该停下的理由是下文列出的四类情形，或所有任务已完成。"我该继续吗？"之类的询问和进度小结都在浪费他们的时间——他们让你执行计划，那就执行。
  
 -**做裁决，不要停摆。** 一个正在跑的计划不等人。冲突、歧义、计划缺陷、你本来想申请突破的上限——你自己定。规格是有约束力的权威，计划是它的论证，两者都答不上来的部分由你的判断来定。每个决定都以 `Ruling: <你决定了什么> — <为什么> — <如果错了代价是什么>` 记进账本，然后继续。一个错误的裁决，代价是你人类伙伴看得见、也撤得掉的返工；一个停在问题上的会话，代价是他们的一整天，而且什么也换不来。
 +**做裁决，不要停摆。** 一个正在跑的计划不等人。冲突、歧义和计划缺陷先以用户指令与项目规则为准。只有不改变需求边界、兼容性或外部副作用的技术细节，才可自行裁决；会实质改变结果的歧义必须停下来询问。每个自行决定都以 `Ruling: <你决定了什么> — <为什么> — <如果错了代价是什么>` 记进账本，然后继续。任何 `Ruling:` 都不能突破用户对 worktree、测试修改、commit、push 或外部副作用的授权边界。
@@ -783,8 +792,15 @@ index 7813495..4c3179c 100644
 +        "实现者实现、验证、按授权提交、自审" [shape=box];
          "生成审查包，分派任务审查者 (./task-reviewer-prompt.md)" [shape=box];
          "规格 ✅ 且质量通过?" [shape=diamond];
-         "发现与计划原文冲突?" [shape=diamond];
-@@ -87,9 +87,9 @@ digraph process {
+         "修复循环: 每轮前读取 references/fix-loop.md" [shape=box];
+@@ -71,15 +71,15 @@ digraph process {
+     "准备: 工作树、查账本、读计划、起飞前审查" [shape=box];
+     "还有任务?" [shape=diamond];
+     "最终审查与收尾: 读取 references/final-review.md 和 references/finishing.md" [shape=box];
+-    "最终审查干净: 删除本计划的工作区" [shape=box];
++    "最终审查干净: 核实授权再清理工作区" [shape=box];
+     "使用 finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+ 
      "准备: 工作树、查账本、读计划、起飞前审查" -> "分派实现子智能体 (./implementer-prompt.md)";
      "分派实现子智能体 (./implementer-prompt.md)" -> "实现者有疑问?";
      "实现者有疑问?" -> "回答问题，提供上下文" [label="是"];
@@ -796,17 +812,19 @@ index 7813495..4c3179c 100644
 +    "实现者实现、验证、按授权提交、自审" -> "生成审查包，分派任务审查者 (./task-reviewer-prompt.md)";
      "生成审查包，分派任务审查者 (./task-reviewer-prompt.md)" -> "规格 ✅ 且质量通过?";
      "规格 ✅ 且质量通过?" -> "往账本追加完成行，标记待办完成" [label="是"];
-     "规格 ✅ 且质量通过?" -> "发现与计划原文冲突?" [label="否"];
-@@ -117,7 +117,7 @@ digraph process {
+     "规格 ✅ 且质量通过?" -> "修复循环: 每轮前读取 references/fix-loop.md" [label="否"];
+@@ -87,8 +87,8 @@ digraph process {
+     "往账本追加完成行，标记待办完成" -> "还有任务?";
+     "还有任务?" -> "分派实现子智能体 (./implementer-prompt.md)" [label="是"];
+     "还有任务?" -> "最终审查与收尾: 读取 references/final-review.md 和 references/finishing.md" [label="否"];
+-    "最终审查与收尾: 读取 references/final-review.md 和 references/finishing.md" -> "最终审查干净: 删除本计划的工作区";
+-    "最终审查干净: 删除本计划的工作区" -> "使用 finishing-a-development-branch";
++    "最终审查与收尾: 读取 references/final-review.md 和 references/finishing.md" -> "最终审查干净: 核实授权再清理工作区";
++    "最终审查干净: 核实授权再清理工作区" -> "使用 finishing-a-development-branch";
+ }
+ ```
  
- ## 准备
- 
--确保工作发生在一个隔离的工作区里：用 using-git-worktrees 创建一个，或者核实已有的那个。没有你人类伙伴的明确同意，绝不在 main/master 分支上开始实现。
-+先核实当前 Git 根、分支和工作区状态。只有用户明确要求、项目规则要求，或已批准的计划要求隔离时，才使用 using-git-worktrees 创建工作区。没有你人类伙伴的明确同意，绝不在 main/master 分支上开始实现。
- 
- 会话记忆无法在上下文压缩（compaction）中存活。在真实会话里，丢失了位置的控制者曾重新分派整段已经完成的任务序列——这是观察到的最昂贵的失败。把进度记在一个账本文件里，而不只是记在待办里。
- 
-@@ -152,7 +152,7 @@ digraph process {
+@@ -110,7 +110,7 @@ digraph process {
  
  **修复循环的升级（第 4-5 轮）**：用比那个卡住了的实现者**至少高一档**的模型。
  
@@ -815,37 +833,25 @@ index 7813495..4c3179c 100644
  
  **轮次数比 token 单价更要紧。** 墙钟时间和上下文成本是随子智能体花掉多少轮次而增长的，而最便宜的模型在多步工作上经常要花 2-3 倍轮次——总账反而更贵。审查者、以及依据散文式描述工作的实现者，都以中档模型为下限。当任务的计划原文里已经包含了要写的完整代码时，实现就是抄写加测试：这种实现者用最便宜的层级。单文件的机械性修复也用最便宜的层级。
  
-@@ -187,7 +187,7 @@ digraph process {
+@@ -132,7 +132,7 @@ digraph process {
+ 分派之前记录 BASE（`git rev-parse HEAD`）——审查包和各轮修复的 diff 都要用它。
  
- 实现子智能体会回传四种状态之一。分别处理：
- 
--**DONE：** 生成审查包（在本技能目录下运行 `bash scripts/review-package PLAN_FILE BASE HEAD`——它会打印出自己写入的那个唯一文件路径；BASE 是你在分派实现者之前记录下来的那个提交——**绝不用** `HEAD~1`，那会悄悄丢掉多提交任务里除最后一个之外的所有提交），然后把打印出的路径交给任务审查者去分派。
-+**DONE：** 生成审查包（在本技能目录下运行 `bash scripts/review-package PLAN_FILE BASE HEAD`——它会打印出自己写入的那个唯一文件路径；BASE 是你在分派实现者之前记录下来的那个提交——**绝不用** `HEAD~1`，那会悄悄丢掉多提交任务；审查包还会包含当前 staged、unstaged 和 untracked 改动），然后把打印出的路径交给任务审查者去分派。
- 
- **DONE_WITH_CONCERNS：** 实现者完成了工作但提出了疑虑。继续之前先读这些疑虑。如果疑虑关乎正确性或范围，在审查之前先处理掉。如果只是观察（比如"这个文件变大了"），记下来，继续走审查。
- 
-@@ -207,7 +207,7 @@ digraph process {
+ - **任务简报：** 分派实现者之前，运行本技能的 `bash scripts/task-brief PLAN_FILE N`（从正在执行的项目工作树中，用脚本的绝对路径运行）——它把该任务的完整文本抽取到一个唯一命名的文件并打印路径。组织你的分派，让这份简报保持为需求的唯一来源。你的分派应包含：(1) 一行说明这个任务在项目中的位置；(2) 简报路径，引入语为"先读这个——它是你的需求，里面有要逐字使用的精确取值"；(3) 简报无从知晓的、来自前序任务的接口和决策；(4) 你对简报中注意到的任何歧义的裁定；(5) 报告文件路径和报告契约。精确取值（数字、魔法字符串、签名、测试用例）只出现在简报里。**绝不**让子智能体去读整个计划文件。
+-- **报告文件：** 实现者的报告文件按简报来命名（简报 `…/task-N-brief.md` → 报告 `…/task-N-report.md`），并写进分派提示词。实现者把完整报告写在那里，只回传状态、提交、一行测试小结和疑虑。
++- **报告文件：** 实现者的报告文件按简报来命名（简报 `…/task-N-brief.md` → 报告 `…/task-N-report.md`），并写进分派提示词。实现者把完整报告写在那里，只回传状态、提交或工作区改动、一行验证小结和疑虑。
+ - 一个分派提示词描述的是**一个任务**，不是会话的历史。不要把累积的前序任务小结（"任务 1-3 之后的状态"）粘进后面的分派——真实会话里曾出现过 42k 字符的分派，其中 99% 是粘贴的历史。一个全新的子智能体需要的是：它的任务、它要碰的接口、以及全局约束。别无其他。
+ - 如果前面某个任务把一条发现搁置在本任务要碰的区域，就在分派里带上指向那条账本记录的指针。
+ - 分派本身携带**不派子智能体**的契约（它就写在实现者模板里）：实现者绝不分派子智能体——不派帮手，更不派审查者。审查由你在报告之后送达。在真实会话里，工作者自己派出的每一个审查者，都在重复控制者本来就会分派的那次任务审查——每个任务白白多出一个完整的审查席位。
+@@ -149,7 +149,7 @@ digraph process {
  
  逐任务审查是**任务范围内的关卡**。宽范围审查只做一次，在最终的整分支审查那里。绝不跳过任务审查，也绝不接受一份缺少任一结论的报告——规格合规性**和**任务质量两者都必须有。实现者的自审永远不能替代任务审查；两者都需要。
  
--- **把 diff 作为文件交给审查者：** 运行本技能的 `bash scripts/review-package PLAN_FILE BASE HEAD`，把它打印出的文件路径交给审查者（若没有 bash：对该区间跑 `git log --oneline`、`git diff --stat`、`git diff -U10`，重定向到一个唯一命名的文件）。这些输出永远不会进入你自己的上下文，而审查者在一次 Read 调用里就能看到提交列表、stat 摘要和带上下文的完整 diff。用你在分派实现者之前记录下的 BASE——**绝不用** `HEAD~1`，那会悄悄截断多提交任务。**绝不**在没有 diff 文件的情况下分派任务审查者。
-+- **把 diff 作为文件交给审查者：** 运行本技能的 `bash scripts/review-package PLAN_FILE BASE HEAD`，把它打印出的文件路径交给审查者（若没有 bash：记录 `git status --short`，分别取 `git diff BASE HEAD`、`git diff --cached HEAD`、`git diff`，再补充 untracked 文件内容，重定向到一个唯一命名的文件）。这些输出永远不会进入你自己的上下文，而审查者在一次 Read 调用里就能看到提交列表、工作区状态、各层 stat 摘要和带上下文的完整 diff。用你在分派实现者之前记录下的 BASE——**绝不用** `HEAD~1`，那会悄悄截断多提交任务。**绝不**在没有分别覆盖 committed、staged、unstaged、untracked 的 diff 文件时分派任务审查者。
+-- **把 diff 作为文件交给审查者：** 运行本技能的 `bash scripts/review-package PLAN_FILE BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行），把它打印出的文件路径交给审查者（若没有 bash：对该区间跑 `git log --oneline`、`git diff --stat`、`git diff -U10`，重定向到一个唯一命名的文件）。这些输出永远不会进入你自己的上下文，而审查者在一次 Read 调用里就能看到提交列表、stat 摘要和带上下文的完整 diff。用你在分派实现者之前记录下的 BASE——**绝不用** `HEAD~1`，那会悄悄截断多提交任务。**绝不**在没有 diff 文件的情况下分派任务审查者。
++- **把 diff 作为文件交给审查者：** 在目标项目工作树运行 `bash "<技能目录>/scripts/review-package" PLAN_FILE BASE HEAD`，或用 `-C DIR` 指定工作树。审查包覆盖提交、暂存、未暂存和未跟踪改动。无法运行 Bash 时，记录 `git status --short`，分别取 `git diff BASE HEAD`、`git diff --cached HEAD`、`git diff` 和未跟踪文件内容，写入唯一命名的文件。用分派前记录的 BASE，绝不用 `HEAD~1`。
  - **审查者的输入：** 任务审查者拿到三个路径——同一份简报文件、报告文件、审查包——外加约束该任务的全局约束。
  - 你交给审查者的全局约束块是它的**注意力透镜**。从计划的"全局约束"一节或规格里**逐字**抄下有约束力的需求：精确的取值、精确的格式，以及组件之间被明确规定的关系（"与 X 相同的布局"、"匹配 Y"）。审查者的模板里已经带了流程规则（YAGNI、测试卫生、审查方法）——约束块是用来装**这个项目**的规格所要求的东西的。
  - 不要在没有具体的、任务专属的理由时，加上"检查所有用法"或"有用的话跑一下竞态测试"这类开放式指令
-@@ -233,9 +233,9 @@ digraph process {
- 
- **第 4-5 轮——用更强的模型分派一个全新实现者**（按"模型选择"），带上简报路径、报告文件路径、未解决的发现，以及这样的框定语："某个此前的实现者尝试过这个任务 [N] 次；现在它归你了。读报告文件了解已经试过什么。"一个熬过三次唤回的循环，通常意味着实现者看不见自己的问题——换新眼睛加提升能力，一步到位。
- 
--**每一轮，无论走哪条路：** 实现者修复、重跑覆盖被改动代码的测试、把修复报告追加到**同一个**报告文件、回传那个简短契约。重新分派审查者之前，先确认修复报告里含有覆盖用的测试、跑过的命令、以及输出；三者齐备才分派复审。在修复消息里点名覆盖用的测试文件——一行的修复不需要整包套件。
-+**每一轮，无论走哪条路：** 实现者修复、重跑覆盖被改动代码的授权范围内验证、把修复报告追加到**同一个**报告文件、回传那个简短契约。重新分派审查者之前，先确认修复报告里含有验证范围、跑过的命令和输出；三者齐备才分派复审。未获用户授权时不得新增或修改测试。
- 
--**复审是定向的。** 运行 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`，其中 FIX_BASE 是上一次审查所看到的那个 head，然后用 [re-review-prompt.md](re-review-prompt.md) 分派，附上发现清单、简报、报告文件和打印出的 diff 路径。复审者对每条发现给出 ADDRESSED 或 NOT ADDRESSED 的结论，并且**只**标记修复 diff 里的新破坏。修复 diff 里新出现的 Critical/Important 破坏加入未解决发现清单。范围外的观察作为延后的 Minor 进账本——它们永远不延长循环。
-+**复审是定向的。** 保留上一次审查包，再运行 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`，其中 FIX_BASE 是上一次审查所看到的那个 head；脚本使用唯一文件名，不会覆盖旧包。用 [re-review-prompt.md](re-review-prompt.md) 分派，附上发现清单、简报、报告文件、上一次审查包和本轮审查包路径。无新提交时，复审者通过比较两份包识别本轮工作区修复；有新提交时仍按分层 diff 核实。复审者对每条发现给出 ADDRESSED 或 NOT ADDRESSED 的结论，并且**只**标记本轮修复里的新破坏。每轮结束后，把本轮审查包作为下一轮的“上一次审查包”。修复里新出现的 Critical/Important 破坏加入未解决发现清单。范围外的观察作为延后的 Minor 进账本——它们永远不延长循环。
- 
- **每轮结束后**往账本追加：
- `Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <发现的一句话概括>; commits <a7>..<b7>)`
-@@ -254,8 +254,8 @@ digraph process {
+@@ -170,8 +170,8 @@ digraph process {
  
  当审查干净地返回——或者在触及上限时每条未解决的发现都已带着裁定被搁置——在你做其他记账的同一条消息里，往账本追加完成行：
  
@@ -856,36 +862,20 @@ index 7813495..4c3179c 100644
  
  然后标记待办完成，继续下一个。**绝不**在审查还有未解决的 Critical/Important 问题、而它们既没被修复也没在上限处带裁定搁置时，就进入下一个任务。
  
-@@ -263,13 +263,13 @@ digraph process {
- 
- 覆盖整个分支的最终审查也拿到一个审查包：运行 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD`（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），把打印出的路径放进最终审查的分派里，这样最终审查者读一个文件就行，不必用 git 命令重新推导整个分支的 diff。用可用的最强模型分派（见"模型选择"），使用 requesting-code-review 的 [code-reviewer.md](../requesting-code-review/code-reviewer.md)。把它指向账本里那些"延后的 Minor"和"已搁置"的行，让它甄别哪些必须在合并前修掉。
- 
--如果覆盖整个分支的最终审查返回了发现，用**一个**修复子智能体带着**完整的**发现清单去分派——不要一条发现一个修复者。逐条发现各派一个修复者，每个都要重建上下文、重跑测试套件；真实会话里，一次最终审查的修复浪潮花掉的成本超过它全部任务的总和。然后对这波修复跑**恰好一次**定向复审（对修复区间跑 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`，用 [re-review-prompt.md](re-review-prompt.md)）。残留的发现按任务循环里熔断那套来裁定：带裁定搁置，或者对承重项作出裁决并把你的决定记进账本。只有上面那四类才会在这里让你停下。**没有第二波修复**——残留的承重发现会在 finishing-a-development-branch 呈现选项时浮到你人类伙伴面前。
-+如果覆盖整个分支的最终审查返回了发现，用**一个**修复子智能体带着**完整的**发现清单去分派——不要一条发现一个修复者。逐条发现各派一个修复者，每个都要重建上下文、重跑测试套件；真实会话里，一次最终审查的修复浪潮花掉的成本超过它全部任务的总和。然后对这波修复跑**恰好一次**定向复审：保留最终审查包，对修复区间跑 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`，把前后两份包都交给 [re-review-prompt.md](re-review-prompt.md)。残留的发现按任务循环里熔断那套来裁定：带裁定搁置，或者对承重项作出裁决并把你的决定记进账本。只有上面那四类才会在这里让你停下。**没有第二波修复**——残留的承重发现会在 finishing-a-development-branch 呈现选项时浮到你人类伙伴面前。
+@@ -181,7 +181,7 @@ digraph process {
  
  ## 收尾
  
- 在你删除任何东西之前，把账本里每一条含 `Ruling:` 的记录都收集起来——预检裁决、搁置的发现、熔断裁定，全部——按你作出它们的顺序，放进你最终消息的「我作出的裁决」一节里，每条都附上如果错了代价是什么。这份清单是穷尽的：账本里有的裁决，清单里就要有。这份清单是你代你的人类伙伴作出的那些决定唯一能抵达他们的地方——他们读它，并返工你搞错的部分。一条随工作区一起消失的裁决，就是一个在暗中作出的决定。
+-**执行收尾前必须读取** [完整收尾指导](references/finishing.md)，先向人类搭档报告全部裁决再删除本计划工作区。
++**执行收尾前必须读取** [完整收尾指导](references/finishing.md)，先向人类搭档报告全部裁决，再按收尾指导核实清理授权。
  
--当覆盖整个分支的最终审查干净、且它的修复已合并时，删除**本计划**的工作区（`rm -rf <工作区>`）——现在 git 历史就是记录了。同级目录属于别的计划，别去动它们。
-+当覆盖整个分支的最终审查干净、修复均已验证，且本次流程创建了该工作区、用户或项目规则允许清理、账本与审查证据已有可靠归宿时，才删除**本计划**的工作区。同级目录属于别的计划，别去动它们；未授权 commit 时，不能把 Git 历史当作这些证据的替代品。
- 
- 使用 finishing-a-development-branch。
- 
-@@ -289,6 +289,8 @@ digraph process {
- 
- ## 示例工作流
- 
-+下面示例假定用户已经明确授权修改测试和逐任务提交；未获相应授权时，实现者应使用现有验证并报告工作区改动而非提交。
-+
- ```
- 你：我正在用子智能体驱动开发来执行这个计划。
+ ## 常见的合理化借口
  
 diff --git a/subagent-driven-development/implementer-prompt.md b/subagent-driven-development/implementer-prompt.md
-index 4b502c4..686c398 100644
+index 4b502c4..3647b6c 100644
 --- a/subagent-driven-development/implementer-prompt.md
 +++ b/subagent-driven-development/implementer-prompt.md
-@@ -5,8 +5,8 @@
+@@ -5,8 +5,9 @@
  ```
  Subagent (general-purpose):
    description: "实现任务 N：[任务名称]"
@@ -893,10 +883,11 @@ index 4b502c4..686c398 100644
 -         继承会话里最贵的那个]
 +  fork_turns: "none"
 +  model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
++  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
    prompt: |
      你正在实现任务 N：[任务名称]
  
-@@ -33,9 +33,9 @@ Subagent (general-purpose):
+@@ -33,9 +34,9 @@ Subagent (general-purpose):
  
      当你确认需求清晰后：
      1. 严格按照任务指定的内容实现
@@ -909,7 +900,7 @@ index 4b502c4..686c398 100644
      5. 自审（见下文）
      6. 汇报
  
-@@ -44,8 +44,8 @@ Subagent (general-purpose):
+@@ -44,8 +45,8 @@ Subagent (general-purpose):
      **工作过程中：** 如果遇到意料之外或不清楚的情况，**提问**。
      随时可以暂停并澄清。不要猜测或做假设。
  
@@ -920,7 +911,7 @@ index 4b502c4..686c398 100644
  
      ## 你不派发子代理
  
-@@ -130,7 +130,7 @@ Subagent (general-purpose):
+@@ -130,7 +131,7 @@ Subagent (general-purpose):
  
      然后只汇报以下内容（不超过 15 行——细节都在报告文件里）：
      - **状态：** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
@@ -930,10 +921,10 @@ index 4b502c4..686c398 100644
      - 你的疑虑，如果有
      - 报告文件路径
 diff --git a/subagent-driven-development/re-review-prompt.md b/subagent-driven-development/re-review-prompt.md
-index ac44e8f..6acb7aa 100644
+index c7a00ea..b5688bf 100644
 --- a/subagent-driven-development/re-review-prompt.md
 +++ b/subagent-driven-development/re-review-prompt.md
-@@ -9,8 +9,8 @@
+@@ -9,8 +9,9 @@
  ```
  Subagent (general-purpose):
    description: "复审任务 N 第 R 轮修复"
@@ -941,10 +932,11 @@ index ac44e8f..6acb7aa 100644
 -         继承会话里最贵的那个]
 +  fork_turns: "none"
 +  model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
++  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
    prompt: |
      你正在复审一个任务的一轮修复。之前的审查产生了一批发现，
      一个实现者已经尝试修复它们。你的工作是给每条发现下结论、
-@@ -31,12 +31,15 @@ Subagent (general-purpose):
+@@ -31,12 +32,15 @@ Subagent (general-purpose):
  
      **修复基线：** [FIX_BASE_SHA]（上一次审查所看到的那个 head）
      **Head：** [HEAD_SHA]
@@ -964,7 +956,7 @@ index ac44e8f..6acb7aa 100644
  
      你的审查对这个 checkout 是只读的。不要以任何方式改动工作树、索引、
      HEAD 或分支状态。
-@@ -90,14 +93,15 @@ Subagent (general-purpose):
+@@ -90,15 +94,16 @@ Subagent (general-purpose):
  ```
  
  **占位符：**
@@ -978,58 +970,190 @@ index ac44e8f..6acb7aa 100644
  - `[REPORT_FILE]` —— 实现者的报告文件（修复报告追加在其末尾）
  - `[FIX_BASE_SHA]` —— 上一次审查所看到的那个 head
  - `[HEAD_SHA]` —— 当前提交
+-- `[DIFF_FILE]` —— `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行） 打印出的那个路径
 +- `[PREVIOUS_DIFF_FILE]` —— 上一次审查者读取的审查包；无提交修复时用于与本轮包比较
- - `[DIFF_FILE]` —— `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` 打印出的那个路径
++- `[DIFF_FILE]` —— `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` 打印出的那个路径
  
  **复审者返回：** 逐条发现的结论（ADDRESSED / NOT ADDRESSED）、
+ 修复 diff 里的新破坏、范围外的观察，以及一个本轮结论。
+diff --git a/subagent-driven-development/references/example-workflow.md b/subagent-driven-development/references/example-workflow.md
+index 3cd0740..30c1f26 100644
+--- a/subagent-driven-development/references/example-workflow.md
++++ b/subagent-driven-development/references/example-workflow.md
+@@ -1,5 +1,7 @@
+ ## 示例工作流
+ 
++下面示例假定用户已经明确授权修改测试和逐任务提交；未获相应授权时，实现者应使用现有验证并报告工作区改动而非提交。
++
+ ```
+ 你：我正在用子智能体驱动开发来执行这个计划。
+ 
+@@ -46,7 +48,7 @@
+ 实现者：加了进度上报，把 PROGRESS_INTERVAL 提成了常量。
+   重跑了 test/recovery.test.js —— 10/10 通过。修复报告已追加。
+ 
+-[运行 review-package PLAN_FILE FIX_BASE HEAD；分派定向复审]
++[在项目工作树运行 review-package PLAN_FILE FIX_BASE HEAD；带前后两份审查包分派定向复审]
+ 复审者：缺失进度上报 —— ADDRESSED（src/recovery.js:41）。
+   魔法数字 —— ADDRESSED（src/recovery.js:7）。新破坏：无。
+   结论：所有发现均已解决。
+@@ -60,7 +62,7 @@
+ [运行 review-package PLAN_FILE MERGE_BASE HEAD；分派最终代码审查者，用最强模型]
+ 最终审查者：所有需求都满足。延后的 Minor 已甄别：没有阻塞合并的。
+ 
+-[删除本计划的工作区 —— 现在记录活在 git 里]
++[核实清理授权和证据保存后，按收尾指导处理本计划的工作区]
+ 
+ 搞定！使用 finishing-a-development-branch。
+ ```
+diff --git a/subagent-driven-development/references/final-review.md b/subagent-driven-development/references/final-review.md
+index 625be3f..137e940 100644
+--- a/subagent-driven-development/references/final-review.md
++++ b/subagent-driven-development/references/final-review.md
+@@ -1,6 +1,5 @@
+ ## 最终审查
+ 
+-覆盖整个分支的最终审查也拿到一个审查包：运行 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行）（MERGE_BASE = 分支起点的那个提交，例如 `git merge-base main HEAD`），把打印出的路径放进最终审查的分派里，这样最终审查者读一个文件就行，不必用 git 命令重新推导整个分支的 diff。用可用的最强模型分派（见"模型选择"），使用 requesting-code-review 的 [code-reviewer.md](../../requesting-code-review/code-reviewer.md)。把它指向账本里那些"延后的 Minor"和"已搁置"的行，让它甄别哪些必须在合并前修掉。
+-
+-如果覆盖整个分支的最终审查返回了发现，用**一个**修复子智能体带着**完整的**发现清单去分派——不要一条发现一个修复者。逐条发现各派一个修复者，每个都要重建上下文、重跑测试套件；真实会话里，一次最终审查的修复浪潮花掉的成本超过它全部任务的总和。然后对这波修复跑**恰好一次**定向复审（对修复区间跑 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行），用 [re-review-prompt.md](../re-review-prompt.md)）。残留的发现按任务循环里熔断那套来裁定：带裁定搁置，或者对承重项作出裁决并把你的决定记进账本。只有上面那四类才会在这里让你停下。**没有第二波修复**——残留的承重发现会在 finishing-a-development-branch 呈现选项时浮到你人类伙伴面前。
++覆盖整个分支的最终审查从目标项目工作树运行 `bash "<技能目录>/scripts/review-package" PLAN_FILE MERGE_BASE HEAD`，MERGE_BASE 是分支起点。使用 requesting-code-review 的 [code-reviewer.md](../../requesting-code-review/code-reviewer.md)，逐个 Git 根填写 `{REVIEW_SCOPES}`，附上这次生成的审查包或等价的分层 diff。按「模型选择」分派审查者，并提供账本中延后的 Minor 和已搁置的问题。
+ 
++如果覆盖整个分支的最终审查返回了发现，用**一个**修复子智能体带着**完整的**发现清单去分派——不要一条发现一个修复者。逐条发现各派一个修复者，每个都要重建上下文、重跑测试套件；真实会话里，一次最终审查的修复浪潮花掉的成本超过它全部任务的总和。然后对这波修复跑**恰好一次**定向复审：保留最终审查包，在目标项目工作树运行 `bash "<技能目录>/scripts/review-package" PLAN_FILE FIX_BASE HEAD`，把前后两份包都交给 [re-review-prompt.md](../re-review-prompt.md)。残留的发现按任务循环里熔断那套来裁定：带裁定搁置，或者对承重项作出裁决并把你的决定记进账本。只有上面那四类才会在这里让你停下。**没有第二波修复**——残留的承重发现会在 finishing-a-development-branch 呈现选项时浮到你人类伙伴面前。
+diff --git a/subagent-driven-development/references/finishing.md b/subagent-driven-development/references/finishing.md
+index 88eba01..08d7549 100644
+--- a/subagent-driven-development/references/finishing.md
++++ b/subagent-driven-development/references/finishing.md
+@@ -2,7 +2,6 @@
+ 
+ 在你删除任何东西之前，把账本里每一条含 `Ruling:` 的记录都收集起来——预检裁决、搁置的发现、熔断裁定，全部——按你作出它们的顺序，放进你最终消息的「我作出的裁决」一节里，每条都附上如果错了代价是什么。这份清单是穷尽的：账本里有的裁决，清单里就要有。这份清单是你代你的人类伙伴作出的那些决定唯一能抵达他们的地方——他们读它，并返工你搞错的部分。一条随工作区一起消失的裁决，就是一个在暗中作出的决定。
+ 
+-当覆盖整个分支的最终审查干净、且它的修复已合并时，删除**本计划**的工作区（`rm -rf <工作区>`）——现在 git 历史就是记录了。同级目录属于别的计划，别去动它们。
++当覆盖整个分支的最终审查干净、修复均已验证，且本次流程创建了该工作区、用户或项目规则允许清理、账本与审查证据已有可靠归宿时，才删除**本计划**的工作区。同级目录属于别的计划，别去动它们；未授权 commit 时，不能把 Git 历史当作这些证据的替代品。
+ 
+ 使用 finishing-a-development-branch。
+-
+diff --git a/subagent-driven-development/references/fix-loop.md b/subagent-driven-development/references/fix-loop.md
+index 26432bc..5af91f9 100644
+--- a/subagent-driven-development/references/fix-loop.md
++++ b/subagent-driven-development/references/fix-loop.md
+@@ -13,9 +13,9 @@
+ 
+ **第 4-5 轮——用更强的模型分派一个全新实现者**（按"模型选择"），带上简报路径、报告文件路径、未解决的发现，以及这样的框定语："某个此前的实现者尝试过这个任务 [N] 次；现在它归你了。读报告文件了解已经试过什么。"一个熬过三次唤回的循环，通常意味着实现者看不见自己的问题——换新眼睛加提升能力，一步到位。
+ 
+-**每一轮，无论走哪条路：** 实现者修复、重跑覆盖被改动代码的测试、把修复报告追加到**同一个**报告文件、回传那个简短契约。重新分派审查者之前，先确认修复报告里含有覆盖用的测试、跑过的命令、以及输出；三者齐备才分派复审。在修复消息里点名覆盖用的测试文件——一行的修复不需要整包套件。
++**每一轮，无论走哪条路：** 实现者修复、重跑覆盖被改动代码的授权范围内验证、把修复报告追加到**同一个**报告文件、回传那个简短契约。重新分派审查者之前，先确认修复报告里含有验证范围、跑过的命令和输出；三者齐备才分派复审。未获用户授权时不得新增或修改测试。
+ 
+-**复审是定向的。** 运行 `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行），其中 FIX_BASE 是上一次审查所看到的那个 head，然后用 [re-review-prompt.md](../re-review-prompt.md) 分派，附上发现清单、简报、报告文件和打印出的 diff 路径。复审者对每条发现给出 ADDRESSED 或 NOT ADDRESSED 的结论，并且**只**标记修复 diff 里的新破坏。修复 diff 里新出现的 Critical/Important 破坏加入未解决发现清单。范围外的观察作为延后的 Minor 进账本——它们永远不延长循环。
++**复审是定向的。** 保留上一次审查包，再在目标项目工作树运行 `bash "<技能目录>/scripts/review-package" PLAN_FILE FIX_BASE HEAD`，其中 FIX_BASE 是上一次审查所看到的那个 head；脚本使用唯一文件名，不会覆盖旧包。用 [re-review-prompt.md](../re-review-prompt.md) 分派，附上发现清单、简报、报告文件、上一次审查包和本轮审查包路径。无新提交时，复审者通过比较两份包识别本轮工作区修复；有新提交时仍按分层 diff 核实。复审者对每条发现给出 ADDRESSED 或 NOT ADDRESSED 的结论，并且**只**标记本轮修复里的新破坏。每轮结束后，把本轮审查包作为下一轮的“上一次审查包”。修复里新出现的 Critical/Important 破坏加入未解决发现清单。范围外的观察作为延后的 Minor 进账本——它们永远不延长循环。
+ 
+ **每轮结束后**往账本追加：
+ `Task <N>: fix round <R>/5 (<X> addressed, <Y> open — <发现的一句话概括>; commits <a7>..<b7>)`
+@@ -29,4 +29,3 @@
+ - **真实且承重**——后面的任务建立在它之上，或者它揭示了一个计划缺陷：对**能解开后续工作的最小改动**作出裁决，以 `Task <N>: Ruling: <发现> — <你决定了什么，以及为什么>` 记进账本，并把它带进下一个任务的分派里。把一个结构性失败悄悄搁置掉，会让每个依赖它的任务都建立在它之上。只有当这个缺陷让每条前进路径都只能靠猜时，才停下来。
+ 
+ **只在触及上限时才裁定。** 为了结束循环而提早裁定，只是换了个名字的"预先定性"。每一次裁定都是一条账本记录——**静默丢弃是禁止的**。
+-
+diff --git a/subagent-driven-development/references/preflight-and-resuming.md b/subagent-driven-development/references/preflight-and-resuming.md
+index 8208e7e..946d3e0 100644
+--- a/subagent-driven-development/references/preflight-and-resuming.md
++++ b/subagent-driven-development/references/preflight-and-resuming.md
+@@ -2,14 +2,14 @@
+ 
+ 本技能中的 `scripts/...` 指技能安装目录内的脚本。执行时保持用户项目工作树为当前目录，使用脚本的绝对路径（路径含空格时加引号）；不要为调用脚本而切换到技能安装目录，否则 git 和计划路径会指向错误的仓库。
+ 
+-确保工作发生在一个隔离的工作区里：用 using-git-worktrees 创建一个，或者核实已有的那个。没有你人类伙伴的明确同意，绝不在 main/master 分支上开始实现。
++先核实当前 Git 根、分支和工作区状态。只有用户明确要求、项目规则要求，或已批准的计划要求隔离时，才使用 using-git-worktrees 创建工作区。没有你人类伙伴的明确同意，绝不在 main/master 分支上开始实现。
+ 
+ 会话记忆无法在上下文压缩（compaction）中存活。在真实会话里，丢失了位置的控制者曾重新分派整段已经完成的任务序列——这是观察到的最昂贵的失败。把进度记在一个账本文件里，而不只是记在待办里。
+ 
+ - **每个计划拥有自己的工作区：** 技能启动时，运行本技能的 `bash scripts/sdd-workspace PLAN_FILE`（从正在执行的项目工作树中，用脚本的绝对路径运行）——它会打印这个计划专属的、被 git 忽略的目录（位于 `<repo-root>/.superpowers/sdd/` 之下），**本计划**的一切产物都放在那里：账本、简报、报告、审查包。别的计划的目录不属于你，不读也不写。
+ - 到 `<工作区>/progress.md` 查本计划的账本。如果它的第一行点名的是你的计划文件，那么带有 `Task <N>: complete` 行的任务就是**已完成**——不要重新分派它们；从第一个没有该行的任务处继续。如果某个任务的最后一行是一轮修复，说明它正卡在修复循环中：从下一轮继续。如果账本第一行点名的是**另一个**计划文件——或者你在旧的扁平路径 `.superpowers/sdd/progress.md` 发现了一个游离的账本——那是别人的进度：原地别动，另起你自己的新账本。
+ - 创建账本时，把它的身份写在第一行：`# SDD ledger — plan: <计划文件路径>`。
+-- 这个账本是你的恢复地图：它点名的那些提交，即使你的上下文已经不记得创建过它们，也确实存在于 git 中。压缩之后，相信账本和 `git log`，而不是你自己的记忆。
++- 这个账本是你的恢复地图：按它记录的提交和工作区改动核对当前分支、`git log` 和 `git status`，再恢复进度。
+ - `git clean -fdx` 会毁掉这个工作区（它是被 git 忽略的临时文件）；万一发生了，就从 `git log` 恢复。
+ 
+ 把计划**读一遍**，记下它的上下文和全局约束，并为每个任务建一条待办。如果计划点名了一份规格（Spec），把规格也读了：规格是计划据以论证的权威，计划内部的冲突要拿它来裁。计划里找不到可达的规格，就在账本里记一条说明——没有规格作出的裁决都是临时的。
+@@ -22,4 +22,3 @@
+ 这次扫描的产出是一张**表**，不是一句结论。每一对共用文件或接口的任务占一行：这两个任务、一个产出的东西对上另一个消费的东西、以及你发现了什么。每个任务再占一行：它自己的文本是否自洽——它规定的测试对上它规定的代码，它创建的文件对上它后面又要碰的文件。没有这些行的"扫描是干净的"，不算你真扫过。
+ 
+ 把这张表写进账本。在执行开始之前就对你找到的每一条作出裁决——每条发现都并列上要求它的那段计划原文——并把每条裁决记进账本。如果扫描是干净的，就不要多说，直接开始。对它翻出的每个冲突作出裁决——规格是有约束力的权威，计划是它的论证——把裁决记在那一行旁边，然后分派任务 1。审查循环仍然是那些只有在实现中才浮现的冲突的兜底网。
+-
+diff --git a/subagent-driven-development/references/report-handling.md b/subagent-driven-development/references/report-handling.md
+index ccb0cf4..8893b43 100644
+--- a/subagent-driven-development/references/report-handling.md
++++ b/subagent-driven-development/references/report-handling.md
+@@ -2,7 +2,7 @@
+ 
+ 实现子智能体会回传四种状态之一。分别处理：
+ 
+-**DONE：** 生成审查包（保持项目工作树为当前目录，用本技能脚本的绝对路径运行 `bash "<本技能目录>/scripts/review-package" PLAN_FILE BASE HEAD`——它会打印出自己写入的那个唯一文件路径；BASE 是你在分派实现者之前记录下来的那个提交——**绝不用** `HEAD~1`，那会悄悄丢掉多提交任务里除最后一个之外的所有提交），然后把打印出的路径交给任务审查者去分派。
++**DONE：** 在目标项目工作树运行 `bash "<技能目录>/scripts/review-package" PLAN_FILE BASE HEAD`，把输出文件交给审查者。BASE 是分派实现者前记录的提交。没有新提交时，仍生成包含暂存、未暂存和未跟踪改动的审查包。
+ 
+ **DONE_WITH_CONCERNS：** 实现者完成了工作但提出了疑虑。继续之前先读这些疑虑。如果疑虑关乎正确性或范围，在审查之前先处理掉。如果只是观察（比如"这个文件变大了"），记下来，继续走审查。
+ 
+@@ -17,4 +17,3 @@
+ **绝不**忽视一次上报，也**绝不**在什么都没改的情况下强迫同一个模型重试。如果实现者说它卡住了，那就一定有东西需要改变。
+ 
+ 如果实现者提问——不论是开始前还是任务中途——清楚完整地回答，需要时补充上下文，不要催着它进入实现。
+-
 diff --git a/subagent-driven-development/scripts/review-package b/subagent-driven-development/scripts/review-package
-index fa7625f..974ef50 100755
+index 04c2b91..508b56d 100755
 --- a/subagent-driven-development/scripts/review-package
 +++ b/subagent-driven-development/scripts/review-package
-@@ -1,12 +1,11 @@
+@@ -1,12 +1,9 @@
  #!/usr/bin/env bash
 -# Generate a review package: commit list, stat summary, and the net
 -# diff with extended context, written to a file the reviewer reads in one
 -# call. Using the recorded per-task BASE (not HEAD~1) keeps multi-commit
 -# tasks intact.
-+# Generate a review package covering committed, staged, unstaged, and
-+# untracked changes, written to a file the reviewer reads in one call.
-+# Using the recorded per-task BASE (not HEAD~1) keeps multi-commit tasks intact.
++# 生成审查包，覆盖提交区间、暂存、未暂存和未跟踪的改动。
  #
- # Usage: review-package PLAN_FILE BASE HEAD [OUTFILE]
--# Default OUTFILE: <repo-root>/.superpowers/sdd/<plan-basename>/review-<base7>..<head7>.diff
+ # Usage: review-package [-C DIR] PLAN_FILE BASE HEAD [OUTFILE]
+ # Default OUTFILE: <repo-root>/.superpowers/sdd/<plan-basename>/review-<base7>..<head7>.diff
 -# (named per range, so a re-review after fixes gets a distinct fresh file).
-+# Default OUTFILE: <repo-root>/.superpowers/sdd/<plan-basename>/review-<base7>..<head7>[-N].diff
-+# Existing packages are never overwritten; -N preserves each uncommitted fix round.
++# 同一区间复审使用编号后缀，保留之前的审查包。
+ # The repository is the one sdd-repo names; -C DIR runs as if started in DIR,
+ # as in sdd-workspace.
  set -euo pipefail
+@@ -24,41 +21,70 @@ if [ $# -lt 3 ] || [ $# -gt 4 ]; then
+ fi
  
- if [ $# -lt 3 ] || [ $# -gt 4 ]; then
-@@ -22,10 +21,10 @@ head=$3
- git rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
- git rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
+ plan=$1
+-base=$2
+-head=$3
+ [ -f "$plan" ] || { echo "no such plan file: $plan" >&2; exit 2; }
+ 
+ # Invoke via bash rather than direct exec: some extractors (Python zipfile)
+ # strip Unix exec bits when unpacking marketplace packages (#2040).
+ repo=$("${BASH:-bash}" "$here/sdd-repo" --with-commit)
+ 
+-git -C "$repo" rev-parse --verify --quiet "$base" >/dev/null || { echo "bad BASE: $base" >&2; exit 2; }
+-git -C "$repo" rev-parse --verify --quiet "$head" >/dev/null || { echo "bad HEAD: $head" >&2; exit 2; }
++base=$(git -C "$repo" rev-parse --verify --quiet --end-of-options "$2^{commit}") || { echo "bad BASE: $2" >&2; exit 2; }
++head=$(git -C "$repo" rev-parse --verify --quiet --end-of-options "$3^{commit}") || { echo "bad HEAD: $3" >&2; exit 2; }
  
 -# Range guards (exit 3): a wrong-branch HEAD yields a range that is empty or
 -# not rooted at BASE; either would silently produce a bogus review package.
-+# Range guards (exit 3): BASE must anchor the current checkout. HEAD may equal
-+# BASE because a task can legitimately leave only uncommitted changes.
- git merge-base --is-ancestor "$base" "$head" || { echo "HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
--[ "$(git rev-list --count "${base}..${head}")" -gt 0 ] || { echo "empty commit range: ${base}..${head}" >&2; exit 3; }
-+[ "$(git rev-parse "$head^{commit}")" = "$(git rev-parse HEAD)" ] || { echo "HEAD argument must resolve to the current checkout HEAD" >&2; exit 3; }
++# BASE 可以等于 HEAD，此时工作区仍可能有待审变更。
+ git -C "$repo" merge-base --is-ancestor "$base" "$head" || { echo "HEAD is not a descendant of BASE: ${base}..${head}" >&2; exit 3; }
+-[ "$(git -C "$repo" rev-list --count "${base}..${head}")" -gt 0 ] || { echo "empty commit range: ${base}..${head}" >&2; exit 3; }
++[ "$head" = "$(git -C "$repo" rev-parse HEAD)" ] || { echo "HEAD argument must resolve to the current checkout HEAD" >&2; exit 3; }
  
  if [ $# -eq 4 ]; then
    out=$4
-@@ -33,20 +32,48 @@ else
-   # Invoke via bash rather than direct exec: some extractors (Python zipfile)
-   # strip Unix exec bits when unpacking marketplace packages (#2040).
-   dir=$("${BASH:-bash}" "$(cd "$(dirname "$0")" && pwd)/sdd-workspace" "$plan")
--  out="$dir/review-$(git rev-parse --short "$base")..$(git rev-parse --short "$head").diff"
-+  stem="$dir/review-$(git rev-parse --short "$base")..$(git rev-parse --short "$head")"
+ else
+   dir=$("${BASH:-bash}" "$here/sdd-workspace" "$plan")
+-  out="$dir/review-$(git -C "$repo" rev-parse --short "$base")..$(git -C "$repo" rev-parse --short "$head").diff"
++  stem="$dir/review-$(git -C "$repo" rev-parse --short "$base")..$(git -C "$repo" rev-parse --short "$head")"
 +  out="$stem.diff"
 +  n=2
-+  while [ -e "$out" ]; do
++  while ! (set -o noclobber; : > "$out") 2>/dev/null; do
++    [ -e "$out" ] || [ -L "$out" ] || { echo "cannot create review package: $out" >&2; exit 1; }
 +    out="$stem-$n.diff"
 +    n=$((n + 1))
 +  done
++  trap 'rm -f -- "$out"' EXIT
  fi
  
  {
@@ -1037,48 +1161,48 @@ index fa7625f..974ef50 100755
 +  echo "# Review package: ${base}..${head} + working tree"
    echo
    echo "## Commits"
--  git log --oneline "${base}..${head}"
-+  git log --oneline "${base}..${head}" || true
+   git -C "$repo" log --oneline "${base}..${head}"
    echo
--  echo "## Files changed"
--  git diff --stat "${base}..${head}"
 +  echo "## Working tree status"
-+  git status --short --untracked-files=all
-   echo
--  echo "## Diff"
--  git diff -U10 "${base}..${head}"
-+  echo "## Committed files changed"
-+  git diff --stat "$base" "$head"
++  git -C "$repo" status --short --untracked-files=all
 +  echo
-+  echo "## Committed diff"
-+  git diff --binary -U10 "$base" "$head"
+   echo "## Files changed"
+-  git -C "$repo" diff --stat "${base}..${head}"
++  git -C "$repo" diff --stat "$base" "$head"
+   echo
+   echo "## Diff"
+-  git -C "$repo" diff -U10 "${base}..${head}"
++  git -C "$repo" diff --binary -U10 "$base" "$head"
 +  echo
 +  echo "## Staged files changed"
-+  git diff --cached --stat "$head"
++  git -C "$repo" diff --cached --stat "$head"
 +  echo
 +  echo "## Staged diff"
-+  git diff --cached --binary -U10 "$head"
++  git -C "$repo" diff --cached --binary -U10 "$head"
 +  echo
 +  echo "## Unstaged files changed"
-+  git diff --stat
++  git -C "$repo" diff --stat
 +  echo
 +  echo "## Unstaged diff"
-+  git diff --binary -U10
++  git -C "$repo" diff --binary -U10
 +  echo
 +  echo "## Untracked files"
-+  while IFS= read -r -d '' path; do
++  git -C "$repo" ls-files --others --exclude-standard -z | while IFS= read -r -d '' path; do
++    [[ "$repo/$path" -ef "$out" ]] && continue
 +    echo
-+    echo "### $path"
-+    git diff --no-index --binary -U10 -- /dev/null "$path" || [ $? -eq 1 ]
-+  done < <(git ls-files --others --exclude-standard -z)
++    printf '### %s\n' "$path"
++    git -C "$repo" diff --no-index --binary -U10 -- /dev/null "$path" || [ "$?" -eq 1 ] || exit 1
++  done
  } > "$out"
  
- commits=$(git rev-list --count "${base}..${head}")
+ commits=$(git -C "$repo" rev-list --count "${base}..${head}")
+ echo "wrote ${out}: ${commits} commit(s), $(wc -c < "$out" | tr -d ' ') bytes"
++trap - EXIT
 diff --git a/subagent-driven-development/task-reviewer-prompt.md b/subagent-driven-development/task-reviewer-prompt.md
-index b9c7a23..1e83f7e 100644
+index bd5ff2e..c7caf3f 100644
 --- a/subagent-driven-development/task-reviewer-prompt.md
 +++ b/subagent-driven-development/task-reviewer-prompt.md
-@@ -8,8 +8,8 @@
+@@ -8,8 +8,9 @@
  ```
  Subagent (general-purpose):
    description: "审查任务 N（规格 + 质量）"
@@ -1086,10 +1210,11 @@ index b9c7a23..1e83f7e 100644
 -         继承会话里最贵的那个]
 +  fork_turns: "none"
 +  model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
++  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
    prompt: |
      你正在审查一个任务的实现：先看它是否与需求匹配，再看它是否
      构建良好。这是一个任务范围内的关卡，不是合并审查——覆盖整个
-@@ -32,12 +32,13 @@ Subagent (general-purpose):
+@@ -32,12 +33,13 @@ Subagent (general-purpose):
      **Head：** [HEAD_SHA]
      **Diff 文件：** [DIFF_FILE]
  
@@ -1106,7 +1231,7 @@ index b9c7a23..1e83f7e 100644
      不要爬取更广的代码库。只有为了评估一个你能点名的具体风险，才去
      查看 diff 之外的代码——每个点名的风险做一次聚焦检查，并在报告中
      同时点名这个风险和你检查了什么。横切改动是正当的、可点名的风险：
-@@ -71,7 +72,7 @@ Subagent (general-purpose):
+@@ -71,7 +73,7 @@ Subagent (general-purpose):
  
      ## 测试
  
@@ -1115,27 +1240,31 @@ index b9c7a23..1e83f7e 100644
      不要为了确认他们的报告而重跑测试套件。只有当阅读代码引出一个
      现有任何运行都无法回答的具体疑问时，才去跑测试——而且是聚焦
      测试，绝不是包级套件、竞态检测运行、或反复的/高次数的循环。
-@@ -167,7 +168,8 @@ Subagent (general-purpose):
+@@ -167,8 +169,9 @@ Subagent (general-purpose):
  ```
  
  **占位符：**
 -- `[模型]` —— 必填：按 SKILL.md 的"模型选择"选审查者模型
+-- `[BRIEF_FILE]` —— 必填：任务简报文件（`bash scripts/task-brief PLAN N`（从正在执行的项目工作树中，用脚本的绝对路径运行）
 +- `[模型]` —— 仅当 SKILL.md 明确要求角色路由且当前工具允许时填写；与
 +  `fork_turns: "none"` 一起使用
- - `[BRIEF_FILE]` —— 必填：任务简报文件（`bash scripts/task-brief PLAN N`
++- `[BRIEF_FILE]` —— 必填：任务简报文件（`bash scripts/task-brief PLAN N`
    会打印路径；与实现者所用的是同一个文件）
  - `[GLOBAL_CONSTRAINTS]` —— 从计划的"全局约束"一节或规格里逐字抄下的、
-@@ -178,7 +180,7 @@ Subagent (general-purpose):
+   有约束力的需求：精确的取值、格式、以及组件之间被明确规定的关系
+@@ -177,8 +180,8 @@ Subagent (general-purpose):
+ - `[BASE_SHA]` —— 本任务之前的提交
  - `[HEAD_SHA]` —— 当前提交
  - `[DIFF_FILE]` —— 必填：控制者写入审查包的那个路径
-   （`bash scripts/review-package PLAN_FILE BASE HEAD` 会打印它写入的唯一路径；
+-  （`bash scripts/review-package PLAN_FILE BASE HEAD`（从正在执行的项目工作树中，用脚本的绝对路径运行） 会打印它写入的唯一路径；
 -  审查包永远不会进入控制者的上下文）
++  （`bash scripts/review-package PLAN_FILE BASE HEAD` 会打印它写入的唯一路径；
 +  审查包覆盖 committed、staged、unstaged、untracked，且永远不会进入控制者的上下文）
  
  **审查者返回：** 规格合规性结论（✅/❌/⚠️）、优点、问题
  （关键/重要/次要）、任务质量结论
 diff --git a/systematic-debugging/SKILL.md b/systematic-debugging/SKILL.md
-index e7f5aef..227e295 100644
+index 25b571b..532828e 100644
 --- a/systematic-debugging/SKILL.md
 +++ b/systematic-debugging/SKILL.md
 @@ -12,6 +12,8 @@ metadata:
@@ -1239,7 +1368,7 @@ index e7f5aef..227e295 100644
  
  2. **实施单一修复**
     - 修复已定位的根本原因
-@@ -187,11 +232,27 @@ metadata:
+@@ -187,11 +232,29 @@ metadata:
     - 不做"顺便改改"的优化
     - 不捆绑重构
  
@@ -1262,16 +1391,16 @@ index e7f5aef..227e295 100644
 +
  3. **验证修复**
 -   - 测试现在通过了吗？
--   - 其他测试没有被破坏吧？
--   - 问题真的解决了吗？
--   - 宣称成功之前，使用 `verification-before-completion` 技能
 +   - 已有测试现在通过了吗？（有可运行测试时）
 +   - 构建、静态检查或用户提供的复现路径是否证明问题已解决？
 +   - 本次未写测试时，是否已明确说明未覆盖的验证边界？
+    - 其他测试没有被破坏吧？
+    - 问题真的解决了吗？
+-   - 宣称成功之前，使用 `verification-before-completion` 技能
  
  4. **如果修复不起作用**
     - 停下来
-@@ -224,6 +285,7 @@ metadata:
+@@ -224,6 +287,7 @@ metadata:
  - "一次性改多个地方，跑测试看看"
  - "跳过测试，我手动验证"
  - "大概是 X 的问题，让我修一下"
@@ -1279,7 +1408,7 @@ index e7f5aef..227e295 100644
  - "我不完全理解，但这应该能行"
  - "模式说的是 X，但我换个方式用"
  - "主要问题有这些：[未经调查就列出修复方案]"
-@@ -265,7 +327,7 @@ metadata:
+@@ -265,7 +329,7 @@ metadata:
  |------|---------|---------|
  | **1. 根因** | 阅读错误、复现、检查变更、收集证据 | 理解了什么出了问题以及为什么 |
  | **2. 模式** | 找到正常示例、对比 | 识别出差异 |
@@ -1288,7 +1417,7 @@ index e7f5aef..227e295 100644
  | **4. 实施** | 创建测试、修复、验证 | bug 已修复，测试通过 |
  
  ## 当流程显示"找不到根因"
-@@ -287,3 +349,14 @@ metadata:
+@@ -287,3 +351,14 @@ metadata:
  - **`defense-in-depth.md`** - 找到根因后，在多个层级添加校验
  - **`condition-based-waiting.md`** - 用条件轮询替代硬编码等待时间
  
@@ -1304,7 +1433,7 @@ index e7f5aef..227e295 100644
 +- 一次修复成功率：95% vs 40%
 +- 引入新 bug：几乎为零 vs 经常发生
 diff --git a/test-driven-development/SKILL.md b/test-driven-development/SKILL.md
-index 82e82ad..f47b38e 100644
+index d222cd7..97e6db7 100644
 --- a/test-driven-development/SKILL.md
 +++ b/test-driven-development/SKILL.md
 @@ -1,6 +1,6 @@
@@ -1312,11 +1441,11 @@ index 82e82ad..f47b38e 100644
  name: test-driven-development
 -description: 在实现任何功能或修复 bug 时使用，在编写实现代码之前
 +description: 仅当用户明确要求编写单元测试、补充测试用例、完善测试覆盖时使用；功能开发与代码改造流程中不自动触发，不编写失败测试或 TDD 前置测试
- version: "1.0.0"
+ version: "1.9.1"
  license: MIT
  metadata:
 diff --git a/using-superpowers/SKILL.md b/using-superpowers/SKILL.md
-index 54ce562..2c45bc1 100644
+index 13f28bc..d6031bc 100644
 --- a/using-superpowers/SKILL.md
 +++ b/using-superpowers/SKILL.md
 @@ -35,6 +35,21 @@ metadata:
@@ -1495,7 +1624,7 @@ index ca65577..8433f75 100644
 -agent 仍然可以跑测试、暂存文件，并输出建议的分支名、commit message 和 PR 描述供用户复制。
 +agent 仍然可以运行已授权的验证，并输出建议的分支名、commit message 和 PR 描述供用户复制。只有用户明确授权后才精确暂存和提交任务范围内的文件；不得用 `git add -A` 收入无关改动。
 diff --git a/verification-before-completion/SKILL.md b/verification-before-completion/SKILL.md
-index 3338111..a1ca95c 100644
+index 6d77bf0..14543a3 100644
 --- a/verification-before-completion/SKILL.md
 +++ b/verification-before-completion/SKILL.md
 @@ -12,6 +12,8 @@ metadata:
@@ -1652,7 +1781,7 @@ index 3338111..a1ca95c 100644
 +
 +这没有商量余地。
 diff --git a/writing-plans/SKILL.md b/writing-plans/SKILL.md
-index 1ec2ae4..eb616ef 100644
+index aae8251..cd96fbb 100644
 --- a/writing-plans/SKILL.md
 +++ b/writing-plans/SKILL.md
 @@ -12,14 +12,13 @@ metadata:
@@ -1792,7 +1921,7 @@ index 1ec2ae4..eb616ef 100644
  **如果选择子代理驱动：**
  - **必需子技能：** 使用 subagent-driven-development
 diff --git a/writing-skills/SKILL.md b/writing-skills/SKILL.md
-index 20bea70..cf17518 100644
+index deb2780..b6c9d30 100644
 --- a/writing-skills/SKILL.md
 +++ b/writing-skills/SKILL.md
 @@ -16,11 +16,11 @@ metadata:
@@ -1809,12 +1938,8 @@ index 20bea70..cf17518 100644
  
  **官方指南：** Anthropic 官方的技能编写最佳实践请参见 anthropic-best-practices.md。该文档提供了补充本技能 TDD 导向方法的额外模式和指南。
  
-@@ -377,26 +377,26 @@ pptx/
- 
- 在正文里调用技能自带的脚本时，要通过解释器来调用（`bash scripts/tool.sh`、`node scripts/tool.js`），绝不用裸路径：有些运行环境的插件打包器会去掉可执行位，在那里裸写 `scripts/tool.sh` 会以 `Permission denied` 失败。
- 
--## 铁律（与 TDD 相同）
-+## 铁律
+@@ -161,23 +161,23 @@ pptx/
+ ## 铁律（与 TDD 相同）
  
  ```
 -没有失败的测试就不写技能
@@ -1845,29 +1970,72 @@ index 20bea70..cf17518 100644
  
  ## 测试所有技能类型
  
-@@ -489,6 +489,9 @@ pptx/
- 
- 不要只是陈述规则——禁止具体的变通方法：
- 
-+下例中的“删掉”只适用于用户已授权测试、且由当前代理在隔离临时场景中新建的草稿；
-+绝不删除、回退或覆盖用户既有代码和工作区改动。
-+
- <Bad>
- ```markdown
- 先写代码再写测试？删掉它。
-@@ -664,8 +667,8 @@ helper1、helper2、step3、pattern4
+@@ -375,7 +375,7 @@ helper1、helper2、step3、pattern4
  - [ ] 支持文件仅用于工具或大量参考
  
  **部署：**
 -- [ ] 将技能提交到 git 并推送到你的 fork（如果已配置）
--- [ ] 考虑通过 PR 贡献回去（如果具有广泛用途）
-+- [ ] 仅在用户明确授权时将技能提交到 git
-+- [ ] 仅在用户明确要求时推送或创建 PR
++- [ ] 仅在用户明确授权时提交技能；推送和创建 PR 按各自的授权执行
+ - [ ] 考虑通过 PR 贡献回去（如果具有广泛用途）
  
  ## 发现工作流
- 
-@@ -678,4 +681,3 @@ helper1、helper2、step3、pattern4
+@@ -389,4 +389,3 @@ helper1、helper2、step3、pattern4
  6. **加载示例**（仅在实现时）
  
  **为此流程优化** - 把可搜索的术语放在前面和各处。
+-
+diff --git a/writing-skills/references/bulletproofing.md b/writing-skills/references/bulletproofing.md
+index 83815df..7404bfd 100644
+--- a/writing-skills/references/bulletproofing.md
++++ b/writing-skills/references/bulletproofing.md
+@@ -22,7 +22,7 @@
+ - 不要保留作为"参考"
+ - 不要在写测试时"调整"它
+ - 不要看它
+-- 删除就是删除
++- 重做时使用独立临时草稿；已有工作按用户授权处理
+ ```
+ </Good>
+ 
+@@ -61,7 +61,7 @@
+ - "重要的是精神不是仪式"
+ - "这个情况不同，因为……"
+ 
+-**以上所有都意味着：删除代码。用 TDD 重新开始。**
++**以上情况先复核失败证据，在临时场景中重新验证。只有用户已授权修改项目测试时，才用项目测试做 RED-GREEN。**
+ ```
+ 
+ ### 更新 SDO 以包含违规症状
+@@ -71,4 +71,3 @@
+ ```yaml
+ description: use when implementing any feature or bugfix, before writing implementation code
+ ```
+-
+diff --git a/writing-skills/references/discovery.md b/writing-skills/references/discovery.md
+index 044ab6f..101dcf3 100644
+--- a/writing-skills/references/discovery.md
++++ b/writing-skills/references/discovery.md
+@@ -147,4 +147,3 @@ wc -w skills/path/SKILL.md
+ - ❌ 差的：`@skills/testing/test-driven-development/SKILL.md`（强制加载，浪费上下文）
+ 
+ **为什么不用 @ 链接：** `@` 语法会立即强制加载文件，在你需要之前就消耗 200k+ 的上下文。
+-
+diff --git a/writing-skills/references/flowcharts.md b/writing-skills/references/flowcharts.md
+index 18921e1..fe9a30d 100644
+--- a/writing-skills/references/flowcharts.md
++++ b/writing-skills/references/flowcharts.md
+@@ -32,4 +32,3 @@ digraph when_flowchart {
+ node ./render-graphs.js ../some-skill           # 每个图表分别渲染
+ node ./render-graphs.js ../some-skill --combine # 所有图表合并为一个 SVG
+ ```
+-
+diff --git a/writing-skills/references/skill-template.md b/writing-skills/references/skill-template.md
+index 19f7912..7493056 100644
+--- a/writing-skills/references/skill-template.md
++++ b/writing-skills/references/skill-template.md
+@@ -43,5 +43,3 @@ description: Use when [具体的触发条件和症状]
+ ## 实际效果（可选）
+ 具体结果
+ ```
+-
 -

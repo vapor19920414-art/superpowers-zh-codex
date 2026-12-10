@@ -7,6 +7,7 @@ Subagent (general-purpose):
   description: "实现任务 N：[任务名称]"
   fork_turns: "none"
   model: [仅当 SKILL.md 的"模型选择"要求覆盖且当前工具允许时填写]
+  reasoning_effort: [仅在允许覆盖时与 model 同时填写]
   prompt: |
     你正在实现任务 N：[任务名称]
 

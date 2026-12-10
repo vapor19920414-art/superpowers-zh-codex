@@ -1,7 +1,7 @@
 ---
 name: test-driven-development
 description: 仅当用户明确要求编写单元测试、补充测试用例、完善测试覆盖时使用；功能开发与代码改造流程中不自动触发，不编写失败测试或 TDD 前置测试
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
