@@ -41,6 +41,14 @@ multi_agent = true
 
 默认省略 `model` 和 `reasoning_effort`，让子代理继承当前会话。只有用户或正在执行的 skill 明确要求角色路由时，才使用 `fork_turns: "none"`，并在当前工具允许列表内同时设置 `model` 和 `reasoning_effort`。不要给全历史 fork 传覆盖参数。
 
+## MCP 排障与验收
+
+排查 MCP 时，先只读核对目标宿主的注册项和启动入口，再按需发起有时限的 `initialize` 握手。验收当前会话时，核对实际暴露的工具，并执行一次已授权的真实调用。记录证据覆盖到哪个阶段，以及工具未暴露、受策略限制或调用失败的实际状态。
+
+使用 CLI 等替代入口前，确认用户授权和宿主策略均允许。单独记录替代入口的调用结果，保留原 MCP 路径的验收状态。
+
+> 提炼自 iCode `references/environment_diagnostics.md` 和 `references/mcp_per_step.md`。
+
 ## 环境检测
 
 创建 worktree 或收尾分支的 skill，应当在动手之前用**只读**的 git 命令检测环境：

@@ -1733,10 +1733,10 @@ index 13f28bc..9bc9326 100644
  ## 用户指令
  
 diff --git a/using-superpowers/references/codex-tools.md b/using-superpowers/references/codex-tools.md
-index ca65577..b31a08d 100644
+index ca65577..aabfb74 100644
 --- a/using-superpowers/references/codex-tools.md
 +++ b/using-superpowers/references/codex-tools.md
-@@ -26,30 +26,20 @@ multi_agent = true
+@@ -26,30 +26,28 @@ multi_agent = true
  
  启用后，`dispatching-parallel-agents` 和 `subagent-driven-development` 这类 skill 所用的多智能体工具就可用了。**你拿到哪些工具，取决于你的模型预设选中的多智能体版本**（当前的预设跑 V2，较老的跑 V1）。当你的实际工具列表与任何表格（**包括本文这张**）不一致时，以实际工具列表为准。
  
@@ -1759,19 +1759,25 @@ index ca65577..b31a08d 100644
  ## 派生时的模型路由
  
 -你发出的**每一次** `spawn_agent`（包括你自己就是一个正在做扇出的子代理时），都要按你正在执行的那个 skill 的「模型选择」规则，**同时显式设置 `model` 和 `reasoning_effort`**。只设 `model` 是个陷阱：子代理的 effort 会静默重置为那个模型的默认值，而不是你的。
--
++默认省略 `model` 和 `reasoning_effort`，让子代理继承当前会话。只有用户或正在执行的 skill 明确要求角色路由时，才使用 `fork_turns: "none"`，并在当前工具允许列表内同时设置 `model` 和 `reasoning_effort`。不要给全历史 fork 传覆盖参数。
+ 
 -请你的人类伙伴在 `~/.codex/config.toml` 里加一道机器级兜底，这样任何漏设的派生仍然会路由到一个刻意选定的档位，而不是静默继承本次会话最贵的那个模型：
--
++## MCP 排障与验收
+ 
 -```toml
 -[agents]
 -default_subagent_model = "<你的 spawn 允许列表里的一个中档模型>"
 -default_subagent_reasoning_effort = "medium"
 -```
-+默认省略 `model` 和 `reasoning_effort`，让子代理继承当前会话。只有用户或正在执行的 skill 明确要求角色路由时，才使用 `fork_turns: "none"`，并在当前工具允许列表内同时设置 `model` 和 `reasoning_effort`。不要给全历史 fork 传覆盖参数。
++排查 MCP 时，先只读核对目标宿主的注册项和启动入口，再按需发起有时限的 `initialize` 握手。验收当前会话时，核对实际暴露的工具，并执行一次已授权的真实调用。记录证据覆盖到哪个阶段，以及工具未暴露、受策略限制或调用失败的实际状态。
++
++使用 CLI 等替代入口前，确认用户授权和宿主策略均允许。单独记录替代入口的调用结果，保留原 MCP 路径的验收状态。
++
++> 提炼自 iCode `references/environment_diagnostics.md` 和 `references/mcp_per_step.md`。
  
  ## 环境检测
  
-@@ -68,9 +58,9 @@ BRANCH=$(git branch --show-current)
+@@ -68,9 +66,9 @@ BRANCH=$(git branch --show-current)
  
  ## Codex App 的收尾
  

@@ -1,10 +1,10 @@
 # icode-skill 质量机制吸收记录
 
 > **首次记录**：2026-07-18
-> **最近复核**：2026-11-05
-> **来源**：`~/.claude/skills/icode-skill`（独立 Git 仓库；`SKILL.md` 版本 `v2.37.1`，HEAD `3bccd94`）
+> **最近复核**：2026-12-17
+> **来源**：`~/.claude/skills/icode-skill`（独立 Git 仓库，`v2.51.2`，`e40c2f6`）
 > **生效体**：`~/.claude/skills/` 下 superpowers 集合（using-superpowers 为路由入口）
-> **状态**：已完成 7 轮选择性吸收；第 6 轮候选 17/18 与第 7 轮新增机制均已注入。icode 本体保持独立，当前仓库只将其作为参考源
+> **状态**：已完成 9 轮选择性吸收。iCode 本体保持独立，当前仓库将其作为参考源。
 
 ## 一、背景与对比结论
 
@@ -385,3 +385,11 @@ overlay 只包含已审查的本地 skill、prompt 和配套 helper script 策�
 | `references/execution_model.md` | `verification-before-completion` 的证据新鲜度段 | 按结论依赖判断失效，区分计划备注与实际验收变化，将 Git 取证超时标为待验证 |
 | `references/subagent_spawn_wait.md` | `using-superpowers` 的通用规则，以及 Codex 映射、SDD、对抗审查入口 | 等待时遵守实际工具和交互上限，保留原任务，按已取得的独立结果形成结论 |
 | `steps/04_code.md` 第 11 条 | `writing-plans`、SDD 实现模板、任务审查及通用代码审查模板 | 对新增防护写明触发路径或依据，覆盖必要的外部和安全边界，复用已保证的内部不变量 |
+
+## 十四、第九轮吸收：MCP 排障与验收（2026-12-17）
+
+父仓子模块指针从 `3bccd94` 更新到 `e40c2f6`。在第八轮已复核的 `c51dd04` 基础上，本轮复核 `c51dd04..e40c2f6` 的 19 个提交。
+
+依据 iCode 的 `references/environment_diagnostics.md` 和 `references/mcp_per_step.md`，补充静态注册、初始化握手和当前会话真实调用的证据边界，以及授权范围内使用替代入口时如何记录结果。受管注册修复和 Node 传输适配器仍由 iCode 维护。见 [Codex 工具映射](../using-superpowers/references/codex-tools.md#mcp-排障与验收)。
+
+Ubuntu 抽查上游既有测试，77 项通过，7 项因 POSIX 临时路径按 Windows 路径规则处理而失败。Linux 临时配置另行验证：旧 `npx-cli.js` 在 Node 执行文件目录之外的同级 `lib` 下时，`--fix` 保留旧参数并返回 `stale_entrypoint`，配置文件未写入。
